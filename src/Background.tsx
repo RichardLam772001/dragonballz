@@ -18,6 +18,9 @@ export class Background {
     getDimensions() {
         return [this.x, this.y, this.width, this.height];
     }
+    getBounds() {
+        return [this.x, this.y, this.x + this.width, this.y + this.height];
+    }
     draw(ctx: any, drawPos: any) {
         if (this.image == null) {
             return;
