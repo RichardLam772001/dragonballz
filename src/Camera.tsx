@@ -35,12 +35,13 @@ export class Camera {
         }
     }
     drawScene(objects) {
+        const allObjects = objects.getAll();
         const cameraPolygon = new Polygon(this.x, this.y, this.width, this.height);
-        for (const obj of objects) {
+        for (const obj of allObjects) {
             const [x, y] = obj.getDimensions();
             const objPolygon = new Polygon(obj.getDimensions());
             if (isRectsIntersect(cameraPolygon, objPolygon)) {
-                const drawPos = [x - this.x, y - this.y];
+                const drawPos = [x - this.x, y - this.y, {cameraX: this.x, cameraY: this.y}];
                 obj.draw(this.ctx, drawPos);
             }
         }

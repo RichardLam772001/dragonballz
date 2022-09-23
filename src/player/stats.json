@@ -1,0 +1,20 @@
+{
+    "base_goku" : {
+        "attack" : 100,
+        "defense" : 100,
+        "specialAttack" : 100,
+        "speed" : 300
+    },
+    "namek_ssj_goku" : {
+        "attack" : 300,
+        "defense" : 300,
+        "specialAttack" : 300,
+        "speed" : 300
+    },
+    "assj_vegeta" : {
+        "attack" : 400,
+        "defense" : 400,
+        "specialAttack" : 400,
+        "speed" : 400
+    }
+}

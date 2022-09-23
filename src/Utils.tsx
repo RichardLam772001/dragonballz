@@ -13,6 +13,20 @@ export const isRectsIntersect = (rect1: Polygon, rect2: Polygon) => {
     return true;
 }
 
+export const intersect = (rect1: number[], rect2: number[]) => {
+    const [rect1_x1, rect1_y1, rect1_x2, rect1_y2] = [rect1[0], rect1[1], rect1[0] + rect1[2], rect1[1] + rect1[3]];
+    const [rect2_x1, rect2_y1, rect2_x2, rect2_y2] = [rect2[0], rect2[1], rect2[0] + rect2[2], rect2[1] + rect2[3]];
+    // If one rectangle is to the left of the other
+    if (rect1_x2 < rect2_x1 || rect2_x2 < rect1_x1) {
+        return false;
+    }
+    // If one rectangle is above other
+    if (rect1_y2 < rect2_y1 || rect2_y2 < rect1_y1) {
+        return false;
+    }
+    return true;
+}
+
 export class Polygon {
     x: number;
     y: number;
@@ -31,4 +45,17 @@ export class Polygon {
 
 export const minZero = (number: number) => {
     return number >= 0 ? number : 0;
+}
+
+export const calculatePunchDamage = (attack: number, defense: number) => {
+    const BASE_PUNCH_DAMAGE = 5;
+    return BASE_PUNCH_DAMAGE * attack / defense;
+}
+
+export const calculateKiBlastDamage = (kiBlastDamage: number, specialAttack: number, defense: number) => {
+    return kiBlastDamage * specialAttack / defense;
+}
+
+export const calculateKiWaveDamage = (kiWaveDamage: number, specialAttack: number, defense: number) => {
+    return kiWaveDamage * specialAttack / defense;
 }

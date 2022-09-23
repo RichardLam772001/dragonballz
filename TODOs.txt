@@ -1,0 +1,19 @@
+Have stats displays move if characters are close and displays are overlapping
+Stats speed
+(DONE) Stats special attack
+Explosions
+Transformations
+(DONE) assj vegeta
+(DONE) base goku
+(DONE) Stats (attk, def)
+(DONE) Implement ki wave stop growing based on if character moves after firing
+(DONE) Implement different ki wave sizes
+(DONE) Implement ki blast impact player (have ki blast be responsible for collision check)
+(DONE) Refactor objects list to class
+(DONE) Boundaries so characters don't leave arena
+Remove polygon class
+(DONE) Remove Environment
+Convert Sounds class to use singleton pattern
+Implement death ray
+(DONE) Add player sprite that super charges ki wave
+(DONE) Ki waves

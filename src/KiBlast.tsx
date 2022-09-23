@@ -1,5 +1,11 @@
 // @ts-ignore
+import { Objects } from "./Objects";
+// @ts-ignore
 import { Character, Direction } from "./player/Character.tsx";
+// @ts-ignore
+import { calculateKiBlastDamage } from "./Utils.tsx";
+// @ts-ignore
+import { isRectsIntersect, Polygon } from "./Utils.tsx";
 
 enum KiBlastSize {
     small,
@@ -9,7 +15,7 @@ enum KiBlastSize {
 
 export class KiBlast {
 
-    objects: any[];
+    objects: Objects;
 
     timer: number;
     direction: Direction
@@ -24,10 +30,11 @@ export class KiBlast {
     damage: number;
     owner: Character;
     size: KiBlastSize;
+    ownerSpecialAttack: number
 
-    constructor(objects, x, y, direction, owner, damage) {
+    constructor(objects: Objects, x: number, y: number, direction, owner, damage, ownerSpecialAttack) {
 
-        objects.push(this);
+        objects.addKiBlast(this);
         this.objects = objects;
         
         this.direction = direction;
@@ -39,26 +46,24 @@ export class KiBlast {
         this.large_ki_blast = document.getElementById("large_ki_blast");
         this.damage = damage;
         this.owner = owner;
+        this.ownerSpecialAttack = ownerSpecialAttack;
         if (damage < 30) {
-            this.width = 10;
-            this.height = 10;
+            [this.width, this.height] = [10, 10];
             this.size = KiBlastSize.small;
         }
         else if (damage < 70) {
-            this.width = 20;
-            this.height = 20;
+            [this.width, this.height] = [20, 20];
             this.size = KiBlastSize.medium;
         }
         else {
-            this.width = 30;
-            this.height = 30;
+            [this.width, this.height] =[30, 30];
             this.size = KiBlastSize.large;
         }
 
         // Removes ki blast
         setTimeout(() => {
             this.removeSelf();
-        }, 2000);
+        }, 4000);
     }
     update() {
         this.timer--;
@@ -67,6 +72,14 @@ export class KiBlast {
         }
         else {
             this.x += this.speed;
+        }
+        for (const character of this.objects.getCharacters()) {
+            const charPolygon = new Polygon(character.getDimensions());
+            const kiBlastPolygon = new Polygon(this.getDimensions());
+            if (character !== this.owner && isRectsIntersect(charPolygon, kiBlastPolygon)) {
+                character.removeHealth(calculateKiBlastDamage(this.damage, this.ownerSpecialAttack, character.stats.defense));
+                this.removeSelf();
+            }
         }
     }
     getDimensions() {
@@ -79,29 +92,17 @@ export class KiBlast {
         return this.owner;
     }
     draw(ctx: any, drawPos: any) {
-        if (this.size === KiBlastSize.small) {
-            ctx.drawImage(
-                this.small_ki_blast, 0, 0, this.width, this.height,
-                drawPos[0], drawPos[1], this.width, this.height
-            );
-        }
-        else if (this.size === KiBlastSize.medium) {
-            ctx.drawImage(
-                this.medium_ki_blast, 0, 0, this.width, this.height,
-                drawPos[0], drawPos[1], this.width, this.height
-            );
-        }
-        else {
-            ctx.drawImage(
-                this.large_ki_blast, 0, 0, this.width, this.height,
-                drawPos[0], drawPos[1], this.width, this.height
-            );
-        }
+        const kiBlastMap = {
+            [KiBlastSize.small]: this.small_ki_blast,
+            [KiBlastSize.medium]: this.medium_ki_blast,
+            [KiBlastSize.large]: this.large_ki_blast
+        };
+        ctx.drawImage(
+            kiBlastMap[this.size], 0, 0, this.width, this.height,
+            drawPos[0], drawPos[1], this.width, this.height
+        );
     }
     removeSelf() {
-        const kiBlastIndex = this.objects.indexOf(this);
-        if (kiBlastIndex >= 0) {
-            this.objects.splice(kiBlastIndex, 1);
-        }
+        this.objects.removeKiBlast(this);
     }
 }

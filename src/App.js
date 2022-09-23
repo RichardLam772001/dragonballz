@@ -2,13 +2,12 @@ import { useEffect } from 'react';
 import './App.scss';
 import { Background } from './Background.tsx';
 import { Camera } from './Camera.tsx';
-import { Character } from "./player/Character.tsx";
 import { Controls } from './Controls.tsx';
 import { AI } from './AI.tsx';
-import { Environment } from './Enviroment.tsx';
 import { Sounds } from './Sounds.tsx';
-import { KiBlast } from './KiBlast.tsx';
 import LoadImages from './components/LoadImages.tsx';
+import { Objects } from "./Objects.tsx";
+import { DbzCharacter } from "./player/DbzCharacter.tsx";
 
 function App() {
 
@@ -33,23 +32,14 @@ const main = () => {
   const animate = () => {
     requestAnimationFrame(animate);
 
-    const playerUpdates = player.update(controls.getActions());
+    player.update(controls.getActions(), objects);
     camera.update(player, backgroundNamek);
-    const npcUpdates = npc.update(ai.getActions());
-
-    // Environment Updates
-    environment.update(playerUpdates, npcUpdates);
+    npc.update(ai.getActions(), objects);
 
     // Update ki blasts
-    for (let i=0; i < objects.length; i++) {
-      if (objects[i] instanceof KiBlast) {
-        objects[i].update();
-      }
-    }
-
-    // Background
-    ctx.fillStyle = "#FFFFFF";
-    ctx.fillRect(0, 0, 1500, 600);
+    objects.getKiBlasts().forEach((obj) => {
+      obj.update();
+    });
     
     camera.drawScene(objects);
   }
@@ -65,12 +55,14 @@ const main = () => {
 
   // Initialize Players/Objects
   const backgroundNamek = new Background(0, 0);
-  const npc = new Character(200, 200, 54, 54);
-  const player = new Character(750, 350, 54, 54);
+  const npc = new DbzCharacter(200, 200, 54, 54, sounds);
+  npc.setCharacter("namek_ssj_goku");
+  const player = new DbzCharacter(750, 350, 54, 54, sounds);
+  player.setCharacter("namek_ssj_goku");
+  const npc2 = new DbzCharacter(400, 400, 54, 54, sounds);
+  npc2.setCharacter("assj_vegeta");
 
-  const objects = [backgroundNamek, player, npc];
-  const environment = new Environment(objects, sounds);
-
+  const objects = new Objects(backgroundNamek, player, [npc, npc2]);
   animate();
 }
 
