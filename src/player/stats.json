@@ -1,20 +1,104 @@
 {
+    "cell_jr" : {
+        "attack" : 450,
+        "defense" : 450,
+        "specialAttack" : 450,
+        "speed" : 450,
+        "specialMoves" : {
+            "deathBeam" : true
+        },
+        "image" : "cell_jr"
+    },
+    "frieza_4" : {
+        "attack" : 250,
+        "defense" : 250,
+        "specialAttack" : 250,
+        "speed" : 250,
+        "specialMoves" : {
+            "deathBeam" : true
+        },
+        "image" : "frieza_4"
+    },
+    "mystic_gohan" : {
+        "attack" : 1200,
+        "defense" : 1200,
+        "specialAttack" : 1200,
+        "speed" : 1200,
+        "image" : "mystic_gohan"
+    },
+    "ssj2_teen_gohan" : {
+        "attack" : 700,
+        "defense" : 700,
+        "specialAttack" : 700,
+        "speed" : 700,
+        "image" : "ssj2_teen_gohan"
+    },
     "base_goku" : {
         "attack" : 100,
         "defense" : 100,
         "specialAttack" : 100,
-        "speed" : 300
+        "speed" : 300,
+        "image" : "base_goku"
     },
     "namek_ssj_goku" : {
         "attack" : 300,
         "defense" : 300,
         "specialAttack" : 300,
-        "speed" : 300
+        "speed" : 300,
+        "image" : "namek_ssj_goku"
     },
-    "assj_vegeta" : {
-        "attack" : 400,
-        "defense" : 400,
+    "ssj_goku" : {
+        "attack" : 300,
+        "defense" : 300,
+        "specialAttack" : 300,
+        "speed" : 300,
+        "image" : "ssj_goku"
+    },
+    "ssj3_goku" : {
+        "attack" : 1000,
+        "defense" : 1000,
+        "specialAttack" : 1000,
+        "speed" : 1000,
+        "image" : "ssj3_goku"
+    },
+    "cell_saga_piccolo_with_weights" : {
+        "attack" : 450,
+        "defense" : 450,
+        "specialAttack" : 450,
+        "speed" : 350,
+        "image" : "piccolo_with_weights"
+    },
+    "android_saga_ssj_future_trunks" : {
+        "attack" : 300,
+        "defense" : 300,
+        "specialAttack" : 300,
+        "speed" : 300,
+        "image" : "android_saga_ssj_future_trunks"
+    },
+    "cell_saga_vegeta" : {
+        "attack" : 100,
+        "defense" : 100,
+        "specialAttack" : 100,
+        "speed" : 100,
+        "image" : "vegeta",
+        "transform" : "cell_saga_ssj_vegeta"
+    }, 
+    "cell_saga_ssj_vegeta" : {
+        "attack" : 300,
+        "defense" : 300,
+        "specialAttack" : 300,
+        "speed" : 300,
+        "specialMoves" : {
+            "bigBangAttack" : true
+        },
+        "image" : "ssj_vegeta",
+        "transform" : "cell_saga_assj_vegeta"
+    },
+    "cell_saga_assj_vegeta" : {
+        "attack" : 450,
+        "defense" : 450,
         "specialAttack" : 400,
-        "speed" : 400
+        "speed" : 350,
+        "image" : "assj_vegeta"
     }
 }

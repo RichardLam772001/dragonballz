@@ -1,8 +1,25 @@
+(DONE) Piccolo, future trunks
+(DONE) Ally AIs / Have AIs be able to target other AIs/ Teammates !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+(DONE) Wider Map - Hyperbolic Time Chamber
+(DONE) Big Bang Attack
+(DONE) Add different explosion sizes
+(DONE) AI - rapid fire
+(DONE) Fix ki wave bug where if firing to the right and stop firing, the body stays
+(DONE) frieza_4, cell_jr, ssj2_gohan
+(DONE) AI - Add run away from player action
+(DONE) Add teams so that teammates can't friendly fire
+(DONE) Bug - getDistance delta y was not squared
+(DONE) Have ai have reaction time when player moves
+(DONE) Fix bug where ai fires even if not aligned
+(DONE) Have body disappear if enough damage is dealt
+Different color auras
+(DONE) AI - basic
+(DONE) ssj3 goku, ssj goku
 Have stats displays move if characters are close and displays are overlapping
-Stats speed
+(DONE) Stats speed
 (DONE) Stats special attack
-Explosions
-Transformations
+(DONE) Explosions
+(DONE) Transformations
 (DONE) assj vegeta
 (DONE) base goku
 (DONE) Stats (attk, def)
@@ -13,7 +30,7 @@ Transformations
 (DONE) Boundaries so characters don't leave arena
 Remove polygon class
 (DONE) Remove Environment
-Convert Sounds class to use singleton pattern
-Implement death ray
+(DONE) Convert Sounds class to use singleton pattern
+(DONE) Implement death ray
 (DONE) Add player sprite that super charges ki wave
 (DONE) Ki waves

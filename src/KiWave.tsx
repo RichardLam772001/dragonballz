@@ -1,4 +1,6 @@
 // @ts-ignore
+import { Explosions } from "./Explosions.tsx";
+// @ts-ignore
 import { Objects } from "./Objects.tsx";
 // @ts-ignore
 import { Character } from "./player/Character.tsx";
@@ -132,6 +134,9 @@ export class KiWave {
         }
         else {
             this.kiWaveHead.x += this.speed;
+            if (!this.grow) {
+                this.kiWaveBody.x += this.speed;
+            }
         }
         if (this.grow) {
             this.kiWaveBody.width += this.speed;
@@ -139,7 +144,8 @@ export class KiWave {
         for (const character of this.objects.getCharacters()) {
             const charPolygon = new Polygon(character.getDimensions());
             const kiBlastPolygon = new Polygon(this.getDimensions());
-            if (this.owner !== character && isRectsIntersect(charPolygon, kiBlastPolygon)) {
+            if (this.owner !== character && character.getTeam() !== this.owner.getTeam() && isRectsIntersect(charPolygon, kiBlastPolygon)) {
+                this.objects.addExplosion(new Explosions(this.kiWaveHead.x, this.kiWaveHead.y, this.objects, this.damage));
                 character.removeHealth(calculateKiWaveDamage(this.damage, this.ownerSpecialAttack, character.stats.defense));
                 this.#removeSelf();
             }

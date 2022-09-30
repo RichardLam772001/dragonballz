@@ -1,34 +1,315 @@
 // @ts-ignore
 import { actions } from "./Controls.tsx";
+// @ts-ignore
+import { Objects } from "./Objects.tsx";
+// @ts-ignore
+import { Character, Direction } from "./player/Character.tsx";
+// @ts-ignore
+import { getDistance, randomInt } from "./Utils.tsx";
 
 enum AIState {
-    moveBackAndForth
+    fireKiBlastsFromDistance,
+    attack,
+    fireKiWavesFromDistance,
+    rapidFireKiBlasts
+}
+
+const getClosestEnemy = (self: Character, allCharacters: Character[]) => {
+    let distance = 1_000_000;
+    let target = null;
+    for (let i=0; i < allCharacters.length; i++) {
+        const currentCharacter = allCharacters[i];
+        const currentDistance = getDistance(self.getCenter(), currentCharacter.getCenter());
+        if (currentDistance < distance && self !== currentCharacter && self.team !== currentCharacter.team && currentCharacter.stats.health > 0) {
+            target = currentCharacter;
+            distance = currentDistance;
+        }
+    }
+    console.log(target);
+    return target;
 }
 
 export class AI {
 
     state: AIState
+    stateTimer: number;
     timer: number;
     controls: actions;
+    objects: Objects;
+    kiBlastToFire: number;
+    target: Character;
+    npc: Character;
+
+    chaseStates: {
+        delay: number;
+        wasAttacking: boolean;
+    };
+    fleeStates: {
+        delay: number;
+        wasMovingLeft: boolean;
+    }
+    rapidFireStates: {
+        state: number
+    }
+
     
-    constructor() {
-        this.state = AIState.moveBackAndForth;
+    constructor(objects, npc: Character) {
+        this.state = AIState.attack;
+        this.stateTimer = 0;
         this.timer = 0;
         this.controls = {up: 0, down: 0, left: 0, right: 0, c: 0, x: 0};
+        this.objects = objects;
+        this.kiBlastToFire = 0;
+        this.target = getClosestEnemy(npc, this.objects.getCharacters());
+        this.npc = npc;
+
+        this.chaseStates = {
+            delay: 0,
+            wasAttacking: false
+        };
+        this.fleeStates = {
+            delay: 0,
+            wasMovingLeft: false
+        }
+        this.rapidFireStates = {
+            state: 0
+        }
     }
     getActions(): actions {
-        this.controls = {up: 0, down: 0, left: 0, right: 0, c: 0, x: 0};
-        // if (this.timer <= 0) {
-        //     // this.controls = [{...this.controls, left: 1, right: 0}, {...this.controls, left: 0, right: 1}][Math.floor(Math.random()*2)]
-        //     this.controls = {...this.controls, x: 0};
-        //     // this.timer = Math.floor(10 + Math.random()*10);
-        //     this.timer = 10;
-        //     return this.controls;
-        // }
-        // else {
-        //     this.timer--;
-        //     return this.controls;
-        // }
-        return this.controls;
+        if (this.target === null) {
+            return {up: 0, down: 0, left: 0, right: 0, c: 0, x: 0};
+        }
+        if (this.target.stats.health <= 0) {
+            // If current target dead, find new target
+            this.target = getClosestEnemy(this.npc, this.objects.getCharacters());
+            if (this.target === null) {
+                return {up: 0, down: 0, left: 0, right: 0, c: 0, x: 0};
+            }
+        }
+        // Change states
+        this.handleState();
+
+        // Execute current state's actions
+        switch (this.state) {
+            case AIState.attack:
+                return this.attack();
+            case AIState.fireKiBlastsFromDistance:
+                return this.fireKiBlasts(0);
+            case AIState.fireKiWavesFromDistance:
+                return this.fireKiBlasts(100);
+            case AIState.rapidFireKiBlasts:
+                return this.rapidfireKiBlasts();
+        }
+    }
+    handleState() {
+        if (this.stateTimer <= 0) {
+            switch(randomInt(0, 3)) {
+                case 0:
+                    this.state = AIState.attack;
+                    this.stateTimer = randomInt(50, 200);
+                    return;
+                case 1:
+                    this.state = AIState.fireKiBlastsFromDistance;
+                    this.stateTimer = randomInt(100, 200);
+                    return;
+                case 2:
+                    this.state = AIState.fireKiWavesFromDistance;
+                    this.stateTimer = randomInt(150, 250);
+                    return;
+                case 3:
+                    this.state = AIState.rapidFireKiBlasts;
+                    this.stateTimer = randomInt(150, 250);
+            }
+        }
+        this.stateTimer--;
+    }
+    attack() {
+        const REACTION_TIME = 20;
+
+        const target = this.target;
+        const targetCenter = target.getCenter();
+        const npcCenter = this.npc.getCenter();
+        if (getDistance(npcCenter, targetCenter) > 20) {
+            // If was attacking, add delay
+            if (this.chaseStates.wasAttacking) {
+                this.chaseStates.delay = randomInt(REACTION_TIME-2, REACTION_TIME+2);
+                this.chaseStates.wasAttacking = false;
+            }
+            if (this.chaseStates.delay > 0) {
+                this.chaseStates.delay--;
+                return this.punching();
+            }
+            return this.chasePlayer(this.npc);
+        }
+        this.chaseStates.wasAttacking = true;
+        return this.punching();
+    }
+    chasePlayer(npc: Character) {
+        const targetCenter = this.target.getCenter();
+        const npcCenter = npc.getCenter();
+
+        const actions = {up: 0, down: 0, left: 0, right: 0, c: 1, x: 0, z: 0};
+        if (Math.abs(targetCenter[0] - npcCenter[0]) > 10) {
+            if (targetCenter[0] < npcCenter[0]) {
+                actions.left = 1;
+            }
+            else {
+                actions.right = 1;
+            }
+        }
+        if (Math.abs(targetCenter[1] - npcCenter[1]) > 10) {
+            if (targetCenter[1] < npcCenter[1]) {
+                actions.up = 1;
+            }
+            else {
+                actions.down = 1;
+            }
+        }
+        return actions;
+    }
+    getAwayFromPlayer() {
+        const targetCenter = this.target.getCenter();
+        const npcCenter = this.npc.getCenter();
+
+        const actions = {up: 0, down: 0, left: 0, right: 0, c: 1, x: 0, z: 0};
+        // X
+        // Player left of npc
+        if (targetCenter[0] < npcCenter[0]) {
+            actions.right = 1;
+        }
+        else {
+            actions.left = 1;
+        }
+
+        const backgroundDimensions = this.objects.getBackground().getDimensions();
+        if (Math.abs(npcCenter[0] - backgroundDimensions[0]) < 30) {
+            actions.left = 0;
+            actions.right = 1;
+        }
+        if (Math.abs(npcCenter[0] - backgroundDimensions[0] + backgroundDimensions[2]) < 30) {
+            actions.right = 0;
+            actions.left = 1;
+        }
+        return actions;
+    }
+    punching() {
+        // 5 punches per second
+        const actions = {up: 0, down: 0, left: 0, right: 0, c: 0, x: 1, z: 0};
+        this.timer += 1;
+        if (this.timer < 20) {
+            return actions;
+        }
+        actions.x = 0;
+        this.timer = 0;
+        return actions;
+    }
+    charge() {
+        return {up: 0, down: 0, left: 0, right: 0, c: 1, x: 0, z: 0};
+    }
+    fireKiBlasts(minimumEnergy: number) {
+        // Decide what to fire
+        if (this.kiBlastToFire === 0) {
+            this.kiBlastToFire = minimumEnergy + 100*Math.random();
+        }
+
+        const targetCenter = this.target.getCenter();
+        const npcCenter = this.npc.getCenter();
+        // If player is near, run
+        if (getDistance(targetCenter, npcCenter) < 100) {
+            return this.getAwayFromPlayer();
+        }
+
+        // Charge up enough energy
+        if (this.npc.kiBlastDamage === 0 && this.npc.stats.energy < this.kiBlastToFire) {
+            return this.charge();
+        }
+        const actions = {up: 0, down: 0, left: 0, right: 0, c: 0, x: 0, z: 0};
+
+        // Start Firing
+        actions.z = 1;
+        const [targetX, targetY] = this.target.getDimensions();
+        const [npcX, npcY] = this.npc.getDimensions();
+
+        let needAlignPositions = false;
+        // Align positions
+        if (Math.abs(npcY - targetY) > 10) {
+            if (npcY < targetY) {
+                actions.down = 1;
+            }
+            else {
+                actions.up = 1;
+            }
+            needAlignPositions = true;
+        }
+        // Face player
+        if (targetX > npcX) {
+            this.npc.setDirection(Direction.right);
+        }
+        else {
+            this.npc.setDirection(Direction.left);
+        }
+        // Release Firing (and if player is aligned)
+        if (this.npc.kiBlastDamage >= this.kiBlastToFire && !needAlignPositions) {
+            actions.z = 0;
+            this.kiBlastToFire = 0;
+        }
+        return actions;
+    }
+    rapidfireKiBlasts() {
+        // If out of energy, charge
+        if (this.npc.stats.energy < 10) {
+            this.rapidFireStates.state = 0;
+        }
+
+        // Decide what to fire
+        if (this.rapidFireStates.state === 0) {
+            this.kiBlastToFire = 100 + 100*Math.random();
+            this.rapidFireStates.state = 2;
+        }
+
+        const targetCenter = this.target.getCenter();
+        const npcCenter = this.npc.getCenter();
+        // If player is near, run
+        if (getDistance(targetCenter, npcCenter) < 100) {
+            return this.getAwayFromPlayer();
+        }
+
+        // Charge up enough energy
+        if (this.npc.kiBlastDamage === 0 && this.npc.stats.energy < this.kiBlastToFire && this.rapidFireStates.state === 2) {
+            return this.charge();
+        }
+        const actions = {up: 0, down: 0, left: 0, right: 0, c: 0, x: 0, z: 0};
+
+        if (this.rapidFireStates.state === 2) {
+            this.rapidFireStates.state = 1;
+        }
+        // Start Firing
+        actions.z = 1;
+        const [targetX, targetY] = this.target.getDimensions();
+        const [npcX, npcY] = this.npc.getDimensions();
+
+        let needAlignPositions = false;
+        // Align positions
+        if (Math.abs(npcY - targetY) > 10) {
+            if (npcY < targetY) {
+                actions.down = 1;
+            }
+            else {
+                actions.up = 1;
+            }
+            needAlignPositions = true;
+        }
+        // Face player
+        if (targetX > npcX) {
+            this.npc.setDirection(Direction.right);
+        }
+        else {
+            this.npc.setDirection(Direction.left);
+        }
+        // Release Firing (and if player is aligned)
+        if (this.npc.kiBlastDamage >= 5 && !needAlignPositions) {
+            actions.z = 0;
+        }
+        return actions;
     }
 }

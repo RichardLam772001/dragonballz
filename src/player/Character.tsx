@@ -17,7 +17,12 @@ import { KiBlast } from "../KiBlast.tsx";
 // @ts-ignore
 import { KiWave } from "../KiWave.tsx";
 // @ts-ignore
-import { calculatePunchDamage } from "../Utils.tsx";
+import { calculatePunchDamage, calcBaseSpeed } from "../Utils.tsx";
+// @ts-ignore
+import { DeathBeam } from "../DeathBeam.tsx";
+// @ts-ignore
+import { BigBangAttack } from "../BigBangAttack.tsx";
+import statsJson from "./stats.json";
 
 export enum Direction {
     left,
@@ -40,16 +45,25 @@ enum AttackState {
     attacking2
 }
 
+export enum Team {
+    One,
+    Two
+}
+
 interface CharacterStats {
     health: number;
     attack: number;
     defense: number;
     specialAttack: number;
+    speed: number;
     energy: number;
 }
 
+const stats = statsJson;
+
 export class Character {
     
+    name: string
     x: number;
     y: number;
     width: number;
@@ -70,17 +84,23 @@ export class Character {
     statsDisplay: StatsDisplay;
     aura: Aura;
     sounds: Sounds;
+    team: Team | number;
+    protected specialMoves: {
+        deathBeam: boolean,
+        bigBangAttack: boolean
+    };
 
     maxEnergyLimit = 200;
 
-    constructor(x: number, y: number, width: number, height: number, sounds: Sounds) {
+    constructor(x: number, y: number, width: number, height: number, sounds: Sounds, id: string) {
+        const characterStats = stats[id];
+        this.name = id;
         this.x = x;
         this.y = y;
         this.width = width;
         this.height = height;
-        this.image = document.getElementById("namek_ssj_goku");
+        this.image = document.getElementById(characterStats["image"]);
         this.direction = Direction.left;
-        this.baseSpeed = 3;
         this.state = State.standing;
         this.attackState = AttackState.attacking1;
         this.canAttack = true;
@@ -88,10 +108,33 @@ export class Character {
         this.isSuperChargingKiBlast = false;
 
         this.kiBlastDamage = 0;
-        this.stats = {health: 500, attack: 20, defense: 20, specialAttack: 20, energy: 0};
+        this.stats = {health: 500,
+            attack: characterStats["attack"],
+            defense: characterStats["defense"],
+            specialAttack: characterStats["specialAttack"],
+            speed: characterStats["speed"],
+            energy: 0
+        };
+        this.baseSpeed = calcBaseSpeed(this.stats.speed);
         this.statsDisplay = new StatsDisplay();
         this.aura = new Aura();
         this.sounds = sounds;
+        this.team = Math.random();
+
+        this.specialMoves = {
+            deathBeam: false,
+            bigBangAttack: false
+        }
+        const specialMoves = characterStats["specialMoves"];
+        for (const specialMove in specialMoves) {
+            this.specialMoves[specialMove] = specialMoves[specialMove];
+        }
+    }
+    setCharacter(id: string) {
+        this.name = id;
+        const characterStats = stats[id];
+        this.image = document.getElementById(characterStats["image"]);
+        this.setStats(characterStats);
     }
     update(actions: actions, objects: Objects) {
         
@@ -112,8 +155,17 @@ export class Character {
             this.canAttack = true;
         }
 
+        // TRANSFORM
+        if (this.stats.energy === 200 && actions.x && actions.c) {
+            if (stats[this.name]["transform"] !== undefined) {
+                this.setCharacter(stats[this.name]["transform"]);
+                this.stats.energy = 0;
+            }
+        }
+
         // Charge ki blast
         let isChargingKiBlast = false;
+        let isFiringKiBlast = false;
         if (actions.z) {
             this.state = State.charging_ki_blast;
             if (this.stats.energy > 0) {
@@ -126,12 +178,11 @@ export class Character {
             isChargingKiBlast = true;
             this.isChargingKiBlast = true;
         }
-        else {
-            // Release ki blast
-            if (this.isChargingKiBlast) {
-                this.#handleReleaseKiBlast(objects);
-                isChargingKiBlast = true;
-            }
+        // Release ki blast (was charging ki blast and not pressing z anymore)
+        if (this.isChargingKiBlast && !actions.z) {
+            this.#handleReleaseKiBlast(objects);
+            isFiringKiBlast = true;
+            this.isChargingKiBlast = false;
             this.isSuperChargingKiBlast = false;
         }
 
@@ -139,10 +190,10 @@ export class Character {
 
         let isCharging = false;
         if (actions.c) {
-            if (!isMoving && !isChargingKiBlast) {
+            if (!isMoving && !isChargingKiBlast && !isFiringKiBlast) {
                 this.state = State.charging;
                 if (this.stats.energy < this.maxEnergyLimit) {
-                    this.stats.energy+=2;
+                    this.stats.energy+=1;
                 }
                 isCharging = true;
             }
@@ -160,16 +211,35 @@ export class Character {
         this.stats.attack = stats.attack;
         this.stats.defense = stats.defense;
         this.stats.specialAttack = stats.specialAttack;
+        this.stats.speed = stats.speed;
+        this.baseSpeed = calcBaseSpeed(this.stats.speed);
+        this.specialMoves = {
+            deathBeam: false,
+            bigBangAttack: false
+        };
+        const specialMoves = stats["specialMoves"];
+        for (const specialMove in specialMoves) {
+            this.specialMoves[specialMove] = specialMoves[specialMove];
+        }
     }
     updateFromEnvironment(updates: EnvironmentUpdates) {
         if (updates.dealDamage) {
             this.removeHealth(updates.dealDamage);
         }
     }
+    setDirection(direction: Direction) {
+        this.direction = direction;
+    }
+    getTeam() {
+        return this.team;
+    }
+    setTeam(team: Team) {
+        this.team = team;
+    }
     #attack(objects: Objects) {
         const characters: Character[] = objects.getCharacters();
         for (const character of characters) {
-            if (character !== this && intersect(character.getDimensions(), this.getDimensions())) {
+            if (character !== this && character.getTeam() !== this.getTeam() && intersect(character.getDimensions(), this.getDimensions())) {
                 const damage = calculatePunchDamage(this.stats.attack, character.stats.defense);
                 character.removeHealth(damage);
                 this.sounds.playAttackSound();
@@ -179,7 +249,7 @@ export class Character {
     #handleMovement(actions: actions, objects: Objects) {
         let isMoving = false;
         let finalSpeed = this.baseSpeed;
-        const superSpeedMultiplier = 3;
+        const superSpeedMultiplier = 2;
         const background = objects.getBackground();
         const [backgroundX, backgroundY, backgroundWidth, backgroundHeight] = background.getDimensions();
         if (actions.up) {
@@ -233,34 +303,53 @@ export class Character {
     #handleReleaseKiBlast(objects: Objects) {
         this.state = State.firing_ki_blast;
         if (this.kiBlastDamage > 100) {
-            // Handle ki blast
+            // Handle ki wave
             const [kiBlastX, kiBlastY] = this.#getKiBlastSpawnLocation();
-            new KiWave(objects, kiBlastX, kiBlastY, this.direction, this, this.kiBlastDamage, this.stats.specialAttack);
+
+            // Big Bang Attack
+            if (this.kiBlastDamage > 198 && this.specialMoves.bigBangAttack) {
+                new BigBangAttack(objects, kiBlastX, kiBlastY, this.direction, this, this.kiBlastDamage, this.stats.specialAttack);
+            }
+            else {
+                new KiWave(objects, kiBlastX, kiBlastY, this.direction, this, this.kiBlastDamage, this.stats.specialAttack);
+            }
             this.kiBlastDamage = 0;
             this.sounds.playFireKiBlast();
         }
-        if (this.kiBlastDamage > 0) {
+        else if (this.kiBlastDamage > 0) {
             // Handle ki blast
             const [kiBlastX, kiBlastY] = this.#getKiBlastSpawnLocation();
-            new KiBlast(objects, kiBlastX, kiBlastY, this.direction, this, this.kiBlastDamage, this.stats.specialAttack);
+
+            // Death beam
+            if (this.kiBlastDamage < 30 && this.specialMoves.deathBeam) {
+                new DeathBeam(objects, kiBlastX, kiBlastY, this.direction, this, this.kiBlastDamage, this.stats.specialAttack);
+            }
+            else {
+                new KiBlast(objects, kiBlastX, kiBlastY, this.direction, this, this.kiBlastDamage, this.stats.specialAttack);
+            }
             this.kiBlastDamage = 0;
             this.sounds.playFireKiBlast();
         }
-        this.isChargingKiBlast = false;
     }
     isFiringKiWave() {
         return this.state === State.firing_ki_blast;
     }
     removeHealth(damage: number) {
-        if (this.stats.health >= 0) {
-            this.stats.health -= damage;
-            if (this.stats.health <= 0) {
-                this.state = State.dead;
-            }
+        this.stats.health -= damage;
+        if (this.stats.health <= 0) {
+            this.state = State.dead;
+        }
+        if (this.stats.health <= -100) {
+            // Remove corpse from screen
+            this.x = -1000;
+            this.y = -1000;
         }
     }
     getDimensions() {
         return [this.x, this.y, this.width, this.height];
+    }
+    getCenter() {
+        return [this.x + this.width/2, this.y + this.height/2];
     }
     #getKiBlastSpawnLocation() {
         let xLocation = this.x;

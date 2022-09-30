@@ -59,3 +59,16 @@ export const calculateKiBlastDamage = (kiBlastDamage: number, specialAttack: num
 export const calculateKiWaveDamage = (kiWaveDamage: number, specialAttack: number, defense: number) => {
     return kiWaveDamage * specialAttack / defense;
 }
+
+export const calcBaseSpeed = (speed: number) => {
+    // Range from 4 to 8
+    return 4 + 4 * (speed / 1000);
+}
+
+export const getDistance = (points1, points2) => {
+    return ((points1[0] - points2[0])**2 + (points1[1] - points2[1])**2)**0.5;
+}
+
+export const randomInt = (a: number, b: number) => {
+    return a + Math.floor(Math.random()*(b-a+1));
+}

@@ -9,7 +9,7 @@ export class Background {
     constructor(x: number, y: number) {
         this.x = x;
         this.y = y;
-        this.image = document.getElementById("background_namek");
+        this.image = document.getElementById("hyperbolic_time_chamber");
         // @ts-ignore
         this.width = this.image.width;
         // @ts-ignore

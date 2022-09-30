@@ -4,6 +4,8 @@ import { Background } from "./Background.tsx";
 import { Character } from "./player/Character.tsx";
 // @ts-ignore
 import { KiBlast } from "./KiBlast.tsx";
+// @ts-ignore
+import { Explosions } from "./Explosions.tsx";
 
 export class Objects {
 
@@ -11,12 +13,17 @@ export class Objects {
     player: Character;
     npcs: Character[];
     kiBlasts: KiBlast[];
+    explosions: Explosions[];
 
     constructor(background, player, npcs) {
         this.background = background;
         this.player = player;
         this.npcs = npcs;
         this.kiBlasts = [];
+        this.explosions = [];
+    }
+    addNPC(npc) {
+        this.npcs.push(npc);
     }
     getPlayer() {
         return this.player;
@@ -33,16 +40,25 @@ export class Objects {
     addKiBlast(kiBlast: KiBlast) {
         this.kiBlasts.push(kiBlast);
     }
+    addExplosion(explosions: Explosions) {
+        this.explosions.push(explosions);
+    }
     removeKiBlast(kiBlast: KiBlast) {
         const kiBlastIndex = this.kiBlasts.indexOf(kiBlast);
         if (kiBlastIndex >= 0) {
             this.kiBlasts.splice(kiBlastIndex, 1);
         }
     }
+    removeExplosion(explosion: Explosions) {
+        const explosionsIndex = this.explosions.indexOf(explosion);
+        if (explosionsIndex >= 0) {
+            this.explosions.splice(explosionsIndex, 1);
+        }
+    }
     getKiBlasts(): KiBlast[] {
         return this.kiBlasts;
     }
     getAll() {
-        return [this.background, this.player, ...this.npcs, ...this.kiBlasts];
+        return [this.background, this.player, ...this.npcs, ...this.kiBlasts, ...this.explosions];
     }
 }
