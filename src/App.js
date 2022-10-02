@@ -3,7 +3,7 @@ import './App.scss';
 import { Background } from './Background.tsx';
 import { Camera } from './Camera.tsx';
 import { Controls } from './Controls.tsx';
-import { AI } from './AI.tsx';
+import { NPC } from './player/NPC.tsx';
 import { SoundsHandler } from './SoundsHandler.tsx';
 import LoadImages from './components/LoadImages.tsx';
 import { Objects } from "./Objects.tsx";
@@ -16,7 +16,7 @@ function App() {
   const canvasHeight = 600;
 
   useEffect(() => {
-    setTimeout(() => main(), 1000);
+    // setTimeout(() => startBattle(), 1000);
   }, []);
   return (
     <div className="App">
@@ -28,7 +28,7 @@ function App() {
   );
 }
 
-const main = () => {
+const startBattle = () => {
 
   const animate = () => {
     requestAnimationFrame(animate);
@@ -36,19 +36,15 @@ const main = () => {
     player.update(controls.getActions(), objects);
     camera.update(player, backgroundNamek);
 
-    npc.update(ai.getActions(), objects);
-    npc2.update(ai2.getActions(), objects);
-    npc3.update(ai3.getActions(), objects);
-    npc4.update(ai4.getActions(), objects);
-    npc5.update(ai5.getActions(), objects);
-    npc6.update(ai6.getActions(), objects);
-    npc7.update(ai7.getActions(), objects);
-
-    // for (let i=0; i < alotOfAIS.length; i++) {
-    //   const anAI = alotOfAIS[i][0];
-    //   const aChar = alotOfAIS[i][1];
-    //   aChar.update(anAI.getActions(aChar), objects);
-    // }
+    npc.update(); 
+    npc2.update();
+    npc3.update();
+    npc4.update();
+    npc5.update();
+    npc6.update();
+    npc7.update();
+    npc8.update();
+    npc9.update();
 
     // Update ki blasts
     objects.getKiBlasts().forEach((obj) => {
@@ -68,51 +64,20 @@ const main = () => {
   // Initialize Players/Objects
   const backgroundNamek = new Background(0, 0);
 
-  const player = new DbzCharacter(850, 350, 54, 54, soundsHandler.getInstance(), "ssj_goku");
+  const player = new DbzCharacter(100, 500, 54, 54, soundsHandler.getInstance(), Team.One, "saiyan_saga_piccolo_without_weights");
 
-  const npc = new DbzCharacter(800, 500, 54, 54, soundsHandler.getInstance() , "cell_saga_assj_vegeta");
-  const npc2 = new DbzCharacter(800, 350, 54, 54, soundsHandler.getInstance(), "android_saga_ssj_future_trunks");
-  const npc3 = new DbzCharacter(800, 200, 54, 54, soundsHandler.getInstance(), "cell_saga_piccolo_with_weights");
-  const npc4 = new DbzCharacter(100, 300, 54, 54, soundsHandler.getInstance(), "cell_jr");
-  const npc5 = new DbzCharacter(100, 400, 54, 54, soundsHandler.getInstance(), "cell_jr");
-  const npc6 = new DbzCharacter(100, 500, 54, 54, soundsHandler.getInstance(), "cell_jr");
-  const npc7 = new DbzCharacter(100, 550, 54, 54, soundsHandler.getInstance(), "cell_jr");
+  const objects = new Objects(backgroundNamek, player);
 
-  player.setTeam(Team.Two);
-  npc.setTeam(Team.Two);
-  npc2.setTeam(Team.Two);
-  npc3.setTeam(Team.Two);
-  npc4.setTeam(Team.One);
-  npc5.setTeam(Team.One);
-  npc6.setTeam(Team.One);
-  npc7.setTeam(Team.One);
+  const npc = new NPC(100, 500, Team.One, "saiyan_saga_krillin", objects);
+  const npc2 = new NPC(100, 350, Team.One, "saiyan_saga_gohan", objects);
+  const npc3 = new NPC(100, 200, Team.One, "saiyan_saga_tien", objects);
+  const npc4 = new NPC(100, 150, Team.One, "saiyan_saga_yamcha", objects);
 
-  npc.stats.health = 500; 
-  npc2.stats.health = 500;
-  npc3.stats.health = 500;
-  npc4.stats.health = 500;
-  npc5.stats.health = 500;
-  npc6.stats.health = 500;
-  npc7.stats.health = 500;
-
-  const objects = new Objects(backgroundNamek, player, [npc, npc2, npc3, npc4, npc5, npc6, npc7]);
-  const ai = new AI(objects, npc);
-  const ai2 = new AI(objects, npc2);
-  const ai3 = new AI(objects, npc3);
-  const ai4 = new AI(objects, npc4);
-  const ai5 = new AI(objects, npc5);
-  const ai6 = new AI(objects, npc6);
-  const ai7 = new AI(objects, npc7);
-
-  // const alotOfAIS = [];
-  // for (let i=0; i < 3; i++) {
-  //   const char = new DbzCharacter(400, 400, 54, 54, soundsHandler.getInstance(), "frieza_4");
-  //   char.setTeam(Team.Two);
-  //   char.stats.health = 500;
-  //   const anotherAI = new AI(objects);
-  //   alotOfAIS.push([anotherAI, char]);
-  //   objects.addNPC(char);
-  // }
+  const npc5 = new NPC(1400, 500, Team.Two, "saibaman", objects);
+  const npc6 = new NPC(1400, 500, Team.Two, "saibaman", objects);
+  const npc7 = new NPC(1400, 500, Team.Two, "saibaman", objects);
+  const npc8 = new NPC(1400, 500, Team.Two, "saibaman", objects);
+  const npc9 = new NPC(1250, 500, Team.Two, "saibaman", objects);
 
   animate();
 }

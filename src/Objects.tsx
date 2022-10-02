@@ -15,10 +15,10 @@ export class Objects {
     kiBlasts: KiBlast[];
     explosions: Explosions[];
 
-    constructor(background, player, npcs) {
+    constructor(background, player) {
         this.background = background;
         this.player = player;
-        this.npcs = npcs;
+        this.npcs = [];
         this.kiBlasts = [];
         this.explosions = [];
     }

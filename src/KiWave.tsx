@@ -145,15 +145,18 @@ export class KiWave {
             const charPolygon = new Polygon(character.getDimensions());
             const kiBlastPolygon = new Polygon(this.getDimensions());
             if (this.owner !== character && character.getTeam() !== this.owner.getTeam() && isRectsIntersect(charPolygon, kiBlastPolygon)) {
-                this.objects.addExplosion(new Explosions(this.kiWaveHead.x, this.kiWaveHead.y, this.objects, this.damage));
-                character.removeHealth(calculateKiWaveDamage(this.damage, this.ownerSpecialAttack, character.stats.defense));
-                this.#removeSelf();
+                this.handleOnCollide(character);
             }
         }
         if (!this.owner.isFiringKiWave()) {
             this.grow = false;
         }
         this.timer++;
+    }
+    handleOnCollide(character) {
+        this.objects.addExplosion(new Explosions(this.kiWaveHead.x, this.kiWaveHead.y, this.objects, this.damage));
+        character.removeHealth(calculateKiWaveDamage(this.damage, this.ownerSpecialAttack, character.stats.defense));
+        this.#removeSelf();
     }
     #removeSelf() {
         this.objects.removeKiBlast(this);

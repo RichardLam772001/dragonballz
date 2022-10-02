@@ -56,6 +56,10 @@ export const calculateKiBlastDamage = (kiBlastDamage: number, specialAttack: num
     return kiBlastDamage * specialAttack / defense;
 }
 
+export const calculateSelfExplosionDamage = (damage: number, specialAttack: number, defense: number) => {
+    return 1.1 * damage * specialAttack / defense;
+}
+
 export const calculateKiWaveDamage = (kiWaveDamage: number, specialAttack: number, defense: number) => {
     return kiWaveDamage * specialAttack / defense;
 }

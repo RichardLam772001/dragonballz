@@ -1,3 +1,15 @@
+(DONE) Add AI ability to use explosion ability
+(DONE) Saibaman/Majin SSJ2 Vegeta explosion ability
+(DONE) Piccolo w/o weights
+(DONE) Special Beam Cannon - Ability to drill through targets
+Final Flash
+(DONE) NPC class (AI + Character)
+Have AI run when low on health and play more safe
+(DONE) Different size characters
+(DONE) Regeneration ability
+(DONE) Majin buu
+(DONE) Have AI occasionally switch targets based on distance
+Maybe Senzu Beans
 (DONE) Piccolo, future trunks
 (DONE) Ally AIs / Have AIs be able to target other AIs/ Teammates !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 (DONE) Wider Map - Hyperbolic Time Chamber

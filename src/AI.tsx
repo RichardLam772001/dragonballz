@@ -11,7 +11,8 @@ enum AIState {
     fireKiBlastsFromDistance,
     attack,
     fireKiWavesFromDistance,
-    rapidFireKiBlasts
+    rapidFireKiBlasts,
+    selfExplosion
 }
 
 const getClosestEnemy = (self: Character, allCharacters: Character[]) => {
@@ -25,7 +26,6 @@ const getClosestEnemy = (self: Character, allCharacters: Character[]) => {
             distance = currentDistance;
         }
     }
-    console.log(target);
     return target;
 }
 
@@ -33,6 +33,7 @@ export class AI {
 
     state: AIState
     stateTimer: number;
+    targetTimer: number;
     timer: number;
     controls: actions;
     objects: Objects;
@@ -51,16 +52,19 @@ export class AI {
     rapidFireStates: {
         state: number
     }
+    explosionStates: {
+        state: number
+    }
 
     
     constructor(objects, npc: Character) {
         this.state = AIState.attack;
         this.stateTimer = 0;
+        this.targetTimer = 0;
         this.timer = 0;
         this.controls = {up: 0, down: 0, left: 0, right: 0, c: 0, x: 0};
         this.objects = objects;
         this.kiBlastToFire = 0;
-        this.target = getClosestEnemy(npc, this.objects.getCharacters());
         this.npc = npc;
 
         this.chaseStates = {
@@ -74,18 +78,26 @@ export class AI {
         this.rapidFireStates = {
             state: 0
         }
+        this.explosionStates = {
+            state: 0
+        }
+        setTimeout(() => {this.target = getClosestEnemy(npc, this.objects.getCharacters())}, 1);
     }
     getActions(): actions {
         if (this.target === null) {
             return {up: 0, down: 0, left: 0, right: 0, c: 0, x: 0};
         }
-        if (this.target.stats.health <= 0) {
+        if (this.target !== null && this.target.stats.health <= 0) {
             // If current target dead, find new target
             this.target = getClosestEnemy(this.npc, this.objects.getCharacters());
             if (this.target === null) {
                 return {up: 0, down: 0, left: 0, right: 0, c: 0, x: 0};
             }
         }
+
+        // Change target
+        this.handleTarget();
+
         // Change states
         this.handleState();
 
@@ -99,14 +111,27 @@ export class AI {
                 return this.fireKiBlasts(100);
             case AIState.rapidFireKiBlasts:
                 return this.rapidfireKiBlasts();
+            case AIState.selfExplosion:
+                return this.selfExplosion();
         }
     }
+    handleTarget() {
+        if (this.targetTimer <= 0) {
+            this.target = getClosestEnemy(this.npc, this.objects.getCharacters());
+            this.targetTimer = randomInt(1000, 2000);
+        }
+        this.targetTimer--;
+    }
     handleState() {
+        if (this.npc.specialMoves.selfExplosion && this.npc.stats.health < 100) {
+            this.state = AIState.selfExplosion;
+            return;
+        }
         if (this.stateTimer <= 0) {
             switch(randomInt(0, 3)) {
                 case 0:
                     this.state = AIState.attack;
-                    this.stateTimer = randomInt(50, 200);
+                    this.stateTimer = randomInt(100, 250);
                     return;
                 case 1:
                     this.state = AIState.fireKiBlastsFromDistance;
@@ -311,5 +336,24 @@ export class AI {
             actions.z = 0;
         }
         return actions;
+    }
+    selfExplosion() {
+        if (this.npc.stats.energy < 200) {
+            this.explosionStates.state = 0;
+        }
+        else if (getDistance(this.npc.getCenter(), this.target.getCenter()) > 20) {
+            this.explosionStates.state = 1;
+        }
+        else {
+            this.explosionStates.state = 2;
+        }
+        switch (this.explosionStates.state) {
+            case 0:
+                return this.charge();
+            case 1:
+                return this.chasePlayer(this.npc);
+            case 2:
+                return {up: 0, down: 0, left: 0, right: 0, c: 1, x: 1, z: 0};
+        }
     }
 }

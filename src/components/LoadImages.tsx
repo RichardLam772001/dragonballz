@@ -5,22 +5,59 @@ const LoadImages: React.FC = () => {
 
     return (
         <div className="load-images">
-            <img id="cell_jr" src="./sprites/characters/cell_jr/cell_jr.png" alt={"sprite"}/>
-            <img id="frieza_4" src="./sprites/characters/frieza/frieza_4.png" alt={"sprite"}/>
+            <img id="majin_buu" src="./sprites/characters/buu/majin_buu.png" alt={"sprite"}/>
+            <img id="cui" src="./sprites/characters/cui/cui.png" alt={"sprite"}/>
+            <img id="dodoria" src="./sprites/characters/dodoria/dodoria.png" alt={"sprite"}/>
+            <img id="zarbon" src="./sprites/characters/zarbon/zarbon.png" alt={"sprite"}/>
+            <img id="transformed_zarbon" src="./sprites/characters/zarbon/transformed_zarbon.png" alt={"sprite"}/>
 
+            <img id="guldo" src="./sprites/characters/ginyu_force/guldo.png" alt={"sprite"}/>
+            <img id="recoome" src="./sprites/characters/ginyu_force/recoome.png" alt={"sprite"}/>
+            <img id="burter" src="./sprites/characters/ginyu_force/burter.png" alt={"sprite"}/>
+            <img id="jeice" src="./sprites/characters/ginyu_force/jeice.png" alt={"sprite"}/>
+            <img id="ginyu" src="./sprites/characters/ginyu_force/ginyu.png" alt={"sprite"}/>
+
+            <img id="frieza_1" src="./sprites/characters/frieza/frieza_1.png" alt={"sprite"}/>
+            <img id="frieza_2" src="./sprites/characters/frieza/frieza_2.png" alt={"sprite"}/>
+            <img id="frieza_3" src="./sprites/characters/frieza/frieza_3.png" alt={"sprite"}/>
+            <img id="frieza_4" src="./sprites/characters/frieza/frieza_4.png" alt={"sprite"}/>
+            <img id="frieza_5" src="./sprites/characters/frieza/frieza_5.png" alt={"sprite"}/>
+            <img id="mecha_frieza" src="./sprites/characters/frieza/mecha_frieza.png" alt={"sprite"}/>
+            <img id="king_cold" src="./sprites/characters/king_cold/king_cold.png" alt={"sprite"}/>
+
+            <img id="cell_jr" src="./sprites/characters/cell_jr/cell_jr.png" alt={"sprite"}/>
+
+            <img id="kid_gohan" src="./sprites/characters/gohan/kid_gohan.png" alt={"sprite"}/>
             <img id="mystic_gohan" src="./sprites/characters/gohan/mystic_gohan.png" alt={"sprite"}/>
+            <img id="fpssj_teen_gohan" src="./sprites/characters/gohan/fpssj_teen_gohan.png" alt={"sprite"}/>
             <img id="ssj2_teen_gohan" src="./sprites/characters/gohan/ssj2_teen_gohan.png" alt={"sprite"}/>
 
             <img id="base_goku" src="./sprites/characters/goku/base_goku.png" alt={"sprite"}/>
+            <img id="kaioken_stage_1_goku" src="./sprites/characters/goku/kaioken_stage_1_goku.png" alt={"sprite"}/>
+            <img id="kaioken_stage_2_goku" src="./sprites/characters/goku/kaioken_stage_2_goku.png" alt={"sprite"}/>
             <img id="namek_ssj_goku" src="./sprites/characters/goku/namek_ssj_goku.png" alt={"sprite"}/>
             <img id="ssj_goku" src="./sprites/characters/goku/ssj_goku.png" alt={"sprite"}/>
             <img id="ssj3_goku" src="./sprites/characters/goku/ssj3_goku.png" alt={"sprite"}/>
 
-            <img id="piccolo_with_weights" src="./sprites/characters/piccolo/piccolo_with_weights.png" alt={"sprite"}/>
+            <img id="krillin" src="./sprites/characters/krillin/krillin.png" alt={"sprite"}/>
 
+            <img id="saibaman" src="./sprites/characters/saibaman/saibaman.png" alt={"sprite"}/>
+            <img id="nappa" src="./sprites/characters/nappa/nappa.png" alt={"sprite"}/>
+
+            <img id="piccolo_with_weights" src="./sprites/characters/piccolo/piccolo_with_weights.png" alt={"sprite"}/>
+            <img id="piccolo_without_weights" src="./sprites/characters/piccolo/piccolo_without_weights.png" alt={"sprite"}/>
+
+            <img id="raditz" src="./sprites/characters/raditz/raditz.png" alt={"sprite"}/>
+
+            <img id="tien" src="./sprites/characters/tien/tien.png" alt={"sprite"}/>
+            <img id="yamcha" src="./sprites/characters/yamcha/yamcha.png" alt={"sprite"}/>
+
+            <img id="android_saga_future_trunks" src="./sprites/characters/future_trunks/android_saga_future_trunks.png" alt={"sprite"}/>
             <img id="android_saga_ssj_future_trunks" src="./sprites/characters/future_trunks/android_saga_ssj_future_trunks.png" alt={"sprite"}/>
+            <img id="assj_future_trunks" src="./sprites/characters/future_trunks/assj_future_trunks.png" alt={"sprite"}/>
 
             <img id="vegeta" src="./sprites/characters/vegeta/vegeta.png" alt={"sprite"}/>
+            <img id="great_ape_vegeta" src="./sprites/characters/vegeta/great_ape_vegeta.png" alt={"sprite"}/>
             <img id="ssj_vegeta" src="./sprites/characters/vegeta/ssj_vegeta.png" alt={"sprite"}/>
             <img id="assj_vegeta" src="./sprites/characters/vegeta/assj_vegeta.png" alt={"sprite"}/>
 
@@ -70,6 +107,10 @@ const LoadImages: React.FC = () => {
             <img id="thin_violet_ki_wave_base" src="./sprites/ki_waves/thin_violet_ki_wave_base.png" alt={"sprites"}/>
             <img id="thin_violet_ki_wave_body" src="./sprites/ki_waves/thin_violet_ki_wave_body.png" alt={"sprites"}/>
             <img id="thin_violet_ki_wave_head" src="./sprites/ki_waves/thin_violet_ki_wave_head.png" alt={"sprites"}/>
+
+            <img id="special_beam_cannon_base" src="./sprites/ki_waves/special_beam_cannon_base.png" alt={"sprites"}/>
+            <img id="special_beam_cannon_body" src="./sprites/ki_waves/special_beam_cannon_body.png" alt={"sprites"}/>
+            <img id="special_beam_cannon_head" src="./sprites/ki_waves/special_beam_cannon_head.png" alt={"sprites"}/>
         </div>
     )
 }

@@ -23,6 +23,10 @@ import { DeathBeam } from "../DeathBeam.tsx";
 // @ts-ignore
 import { BigBangAttack } from "../BigBangAttack.tsx";
 import statsJson from "./stats.json";
+// @ts-ignore
+import { SpecialBeamCannon } from "../SpecialBeamCannon.tsx";
+// @ts-ignore
+import { SelfExplosion } from "../SelfExplosion.tsx";
 
 export enum Direction {
     left,
@@ -47,7 +51,8 @@ enum AttackState {
 
 export enum Team {
     One,
-    Two
+    Two,
+    Three
 }
 
 interface CharacterStats {
@@ -57,6 +62,21 @@ interface CharacterStats {
     specialAttack: number;
     speed: number;
     energy: number;
+}
+
+interface SpecialMoves {
+    deathBeam: boolean;
+    bigBangAttack: boolean;
+    regeneration: boolean;
+    specialBeamCannon: boolean;
+    selfExplosion: boolean;
+}
+const emptySpecialMoves: SpecialMoves = {
+    deathBeam: false,
+    bigBangAttack: false,
+    regeneration: false,
+    specialBeamCannon: false,
+    selfExplosion: false
 }
 
 const stats = statsJson;
@@ -73,6 +93,7 @@ export class Character {
     baseSpeed: number;
     state: State;
     attackState: AttackState;
+    maxHealth: number;
 
     canAttack: boolean;
     isChargingKiBlast: boolean;
@@ -85,14 +106,11 @@ export class Character {
     aura: Aura;
     sounds: Sounds;
     team: Team | number;
-    protected specialMoves: {
-        deathBeam: boolean,
-        bigBangAttack: boolean
-    };
+    protected specialMoves: SpecialMoves;
 
     maxEnergyLimit = 200;
 
-    constructor(x: number, y: number, width: number, height: number, sounds: Sounds, id: string) {
+    constructor(x: number, y: number, width: number, height: number, sounds: Sounds, team: Team, id: string) {
         const characterStats = stats[id];
         this.name = id;
         this.x = x;
@@ -115,20 +133,26 @@ export class Character {
             speed: characterStats["speed"],
             energy: 0
         };
+        this.maxHealth = 500;
         this.baseSpeed = calcBaseSpeed(this.stats.speed);
         this.statsDisplay = new StatsDisplay();
         this.aura = new Aura();
         this.sounds = sounds;
-        this.team = Math.random();
+        this.team = team;
 
-        this.specialMoves = {
-            deathBeam: false,
-            bigBangAttack: false
-        }
+        this.specialMoves = {...emptySpecialMoves};
         const specialMoves = characterStats["specialMoves"];
         for (const specialMove in specialMoves) {
             this.specialMoves[specialMove] = specialMoves[specialMove];
         }
+
+        if (characterStats["width"]) {
+            this.width = characterStats["width"];
+        }
+        if (characterStats["height"]) {
+            this.height = characterStats["height"];
+        }
+        console.log(this.specialMoves);
     }
     setCharacter(id: string) {
         this.name = id;
@@ -137,10 +161,18 @@ export class Character {
         this.setStats(characterStats);
     }
     update(actions: actions, objects: Objects) {
-        
         if (this.state === State.dead) {
             return;
         }
+
+        // Regeneration
+        if (this.specialMoves.regeneration && this.stats.health < this.maxHealth) {
+            this.stats.health+=0.1;
+            if (this.stats.health > this.maxHealth) {
+                this.stats.health = this.maxHealth;
+            }
+        }
+
         let isAttacking = false;
         if (actions.x) {
             if (this.canAttack) {
@@ -155,11 +187,20 @@ export class Character {
             this.canAttack = true;
         }
 
-        // TRANSFORM
         if (this.stats.energy === 200 && actions.x && actions.c) {
+            // TRANSFORM
             if (stats[this.name]["transform"] !== undefined) {
                 this.setCharacter(stats[this.name]["transform"]);
                 this.stats.energy = 0;
+            }
+            // EXPLODE
+            else if (this.specialMoves.selfExplosion) {
+                console.log(this.specialMoves.selfExplosion);
+                const center = this.getCenter();
+                new SelfExplosion(center[0], center[1], this, objects, this.stats.energy);
+                this.removeHealth(1000);
+                this.stats.energy = 0;
+                return;
             }
         }
 
@@ -213,10 +254,15 @@ export class Character {
         this.stats.specialAttack = stats.specialAttack;
         this.stats.speed = stats.speed;
         this.baseSpeed = calcBaseSpeed(this.stats.speed);
-        this.specialMoves = {
-            deathBeam: false,
-            bigBangAttack: false
-        };
+
+        if (stats["width"]) {
+            this.width = stats["width"];
+        }
+        if (stats["height"]) {
+            this.height = stats["height"];
+        }
+
+        this.specialMoves = {...emptySpecialMoves};
         const specialMoves = stats["specialMoves"];
         for (const specialMove in specialMoves) {
             this.specialMoves[specialMove] = specialMoves[specialMove];
@@ -309,6 +355,9 @@ export class Character {
             // Big Bang Attack
             if (this.kiBlastDamage > 198 && this.specialMoves.bigBangAttack) {
                 new BigBangAttack(objects, kiBlastX, kiBlastY, this.direction, this, this.kiBlastDamage, this.stats.specialAttack);
+            }
+            else if (this.kiBlastDamage > 198 && this.specialMoves.specialBeamCannon) {
+                new SpecialBeamCannon(objects, kiBlastX, kiBlastY, this.direction, this, this.kiBlastDamage, this.stats.specialAttack);                
             }
             else {
                 new KiWave(objects, kiBlastX, kiBlastY, this.direction, this, this.kiBlastDamage, this.stats.specialAttack);

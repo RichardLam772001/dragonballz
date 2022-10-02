@@ -4,7 +4,7 @@ import { Sounds } from "../Sounds.tsx";
 import { Character } from "./Character.tsx";
 
 export class DbzCharacter extends Character {
-    constructor(x: number, y: number, width: number, height: number, sounds: Sounds, id: string) {
-        super(x, y, width, height, sounds, id);
+    constructor(x: number, y: number, width: number, height: number, sounds: Sounds, team, id: string) {
+        super(x, y, width, height, sounds, team, id);
     }
 }
