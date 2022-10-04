@@ -63,6 +63,8 @@ const LoadImages: React.FC = () => {
 
             <img id="background_namek" src="./sprites/backgrounds/namek.png" alt={"sprite"}/>
             <img id="hyperbolic_time_chamber" src="./sprites/backgrounds/hyperbolic_time_chamber.png" alt={"sprite"}/>
+            <img id="kame_house" src="./sprites/backgrounds/kame_house.png" alt={"sprite"}/>
+            <img id="raditz_area" src="./sprites/backgrounds/raditz_area.png" alt={"sprite"}/>
 
             <img id="small_ki_blast" src="./sprites/ki_blasts/small_ki_blast.png" alt={"sprite"}/>
             <img id="medium_ki_blast" src="./sprites/ki_blasts/medium_ki_blast.png" alt={"sprite"}/>

@@ -6,10 +6,10 @@ export class Background {
     height: number;
     image: HTMLElement | null;
 
-    constructor(x: number, y: number) {
+    constructor(x: number, y: number, img: string) {
         this.x = x;
         this.y = y;
-        this.image = document.getElementById("hyperbolic_time_chamber");
+        this.image = document.getElementById(img);
         // @ts-ignore
         this.width = this.image.width;
         // @ts-ignore

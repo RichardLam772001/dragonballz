@@ -1,4 +1,11 @@
 {
+    "raditz_saga_krillin" : {
+        "attack" : 7,
+        "defense" : 7,
+        "specialAttack" : 8,
+        "speed" : 7,
+        "image" : "krillin"
+    },
     "raditz_saga_goku" : {
         "attack" : 10,
         "defense" : 10,

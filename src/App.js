@@ -9,17 +9,23 @@ import LoadImages from './components/LoadImages.tsx';
 import { Objects } from "./Objects.tsx";
 import { DbzCharacter } from "./player/DbzCharacter.tsx";
 import { Team } from "./player/Character.tsx";
+import { MainMenu } from "./components/MainMenu.tsx";
+import { StoryModeMenu } from "./components/StoryModeMenu.tsx";
+import React from 'react';
 
 function App() {
 
   const canvasWidth = 1500;
   const canvasHeight = 600;
+  const [currentMenu, setCurrentMenu] = React.useState("mainMenu");
 
-  useEffect(() => {
-    // setTimeout(() => startBattle(), 1000);
-  }, []);
+  // useEffect(() => {
+  //   setTimeout(() => startBattle(), 1000);
+  // }, []);
   return (
     <div className="App">
+      <MainMenu visible={currentMenu === "mainMenu"} setCurrentMenu={setCurrentMenu}/>
+      <StoryModeMenu startBattle={startBattle} visible={currentMenu === "storyModeMenu"} setCurrentMenu={setCurrentMenu}/>
       <div className="canvas-container">
         <canvas id="canvas" width={canvasWidth} height={canvasHeight}/>
       </div>
@@ -28,7 +34,7 @@ function App() {
   );
 }
 
-const startBattle = () => {
+const startBattle = (userTeam, opponentTeam, background) => {
 
   const animate = () => {
     requestAnimationFrame(animate);
@@ -36,15 +42,7 @@ const startBattle = () => {
     player.update(controls.getActions(), objects);
     camera.update(player, backgroundNamek);
 
-    npc.update(); 
-    npc2.update();
-    npc3.update();
-    npc4.update();
-    npc5.update();
-    npc6.update();
-    npc7.update();
-    npc8.update();
-    npc9.update();
+    npcs.forEach((npc) => {npc.update()})
 
     // Update ki blasts
     objects.getKiBlasts().forEach((obj) => {
@@ -62,22 +60,25 @@ const startBattle = () => {
   const soundsHandler = new SoundsHandler();
 
   // Initialize Players/Objects
-  const backgroundNamek = new Background(0, 0);
+  const backgroundNamek = new Background(0, 0, background);
 
-  const player = new DbzCharacter(100, 500, 54, 54, soundsHandler.getInstance(), Team.One, "saiyan_saga_piccolo_without_weights");
+  const player = new DbzCharacter(100, 500, 54, 54, soundsHandler.getInstance(), Team.One, userTeam[0]);
 
   const objects = new Objects(backgroundNamek, player);
+  const npcs = [];
+  for (let i=1; i < userTeam.length; i++) {
+    const obj = userTeam[i];
+    if (obj !== "") {
+      npcs.push(new NPC(100, 500, Team.One, obj, objects));
+    }
+  }
 
-  const npc = new NPC(100, 500, Team.One, "saiyan_saga_krillin", objects);
-  const npc2 = new NPC(100, 350, Team.One, "saiyan_saga_gohan", objects);
-  const npc3 = new NPC(100, 200, Team.One, "saiyan_saga_tien", objects);
-  const npc4 = new NPC(100, 150, Team.One, "saiyan_saga_yamcha", objects);
-
-  const npc5 = new NPC(1400, 500, Team.Two, "saibaman", objects);
-  const npc6 = new NPC(1400, 500, Team.Two, "saibaman", objects);
-  const npc7 = new NPC(1400, 500, Team.Two, "saibaman", objects);
-  const npc8 = new NPC(1400, 500, Team.Two, "saibaman", objects);
-  const npc9 = new NPC(1250, 500, Team.Two, "saibaman", objects);
+  for (let i=0; i < opponentTeam.length; i++) {
+    const obj = opponentTeam[i];
+    if (obj !== "") {
+      npcs.push(new NPC(1400, 500, Team.Two, opponentTeam[i], objects));
+    }
+  }
 
   animate();
 }

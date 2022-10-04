@@ -87,6 +87,7 @@ export class AI {
         if (this.target === null) {
             return {up: 0, down: 0, left: 0, right: 0, c: 0, x: 0};
         }
+        console.log(this.target);
         if (this.target !== null && this.target.stats.health <= 0) {
             // If current target dead, find new target
             this.target = getClosestEnemy(this.npc, this.objects.getCharacters());

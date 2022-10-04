@@ -1,0 +1,17 @@
+{
+    "storyMode" : {
+        "Raditz Saga" : [
+            {
+                "userTeam" : ["raditz_saga_goku", "raditz_saga_krillin"],
+                "opponentTeam" : ["raditz"],
+                "background" : "kame_house"
+            },
+            {
+                "userTeam" : ["raditz_saga_goku", "raditz_saga_piccolo_without_weights"],
+                "opponentTeam" : ["raditz"],
+                "background" : "raditz_area"
+            }
+        ],
+        "Saiyan Saga" : []
+    }
+}
