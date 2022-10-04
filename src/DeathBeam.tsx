@@ -6,7 +6,7 @@ import { Objects } from "./Objects.tsx";
 export class DeathBeam extends KiWave {
     constructor(objects: Objects, x, y, direction, owner, damage: number, ownerSpecialAttack: number) {
         super(objects, x, y, direction, owner, damage*0.5, ownerSpecialAttack);
-        super.speed = 30;
+        this.speed = 30;
         const head = {
             x: x, y: y, width: 15, height: 10, baseWidth: 0,
             sprite: document.getElementById("thin_violet_ki_wave_head")

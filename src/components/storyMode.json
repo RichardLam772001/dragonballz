@@ -1,6 +1,6 @@
 {
     "storyMode" : {
-        "Raditz Saga" : [
+        "Saiyan Saga" : [
             {
                 "userTeam" : ["raditz_saga_goku", "raditz_saga_krillin"],
                 "opponentTeam" : ["raditz"],
@@ -10,8 +10,27 @@
                 "userTeam" : ["raditz_saga_goku", "raditz_saga_piccolo_without_weights"],
                 "opponentTeam" : ["raditz"],
                 "background" : "raditz_area"
+            },
+            {
+                "userTeam" : ["saiyan_saga_gohan"],
+                "opponentTeam" : ["saiyan_saga_piccolo_with_weights"],
+                "background" : "raditz_area"
+            },
+            {
+                "userTeam" : ["saiyan_saga_piccolo_without_weights", "saiyan_saga_krillin", "saiyan_saga_gohan", "saiyan_saga_yamcha", "saiyan_saga_tien"],
+                "opponentTeam" : ["saibaman", "saibaman", "saibaman", "saibaman", "saibaman", "saibaman"],
+                "background" : "wastelands"
+            },
+            {
+                "userTeam" : ["saiyan_saga_piccolo_without_weights", "saiyan_saga_krillin", "saiyan_saga_gohan", "saiyan_saga_tien"],
+                "opponentTeam" : ["nappa"],
+                "background" : "wastelands"
+            },
+            {
+                "userTeam" : ["saiyan_saga_goku"],
+                "opponentTeam" : ["nappa"],
+                "background" : "wastelands"
             }
-        ],
-        "Saiyan Saga" : []
+        ]
     }
 }

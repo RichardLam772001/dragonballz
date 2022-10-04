@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import './App.scss';
 import { Background } from './Background.tsx';
 import { Camera } from './Camera.tsx';
@@ -7,7 +6,7 @@ import { NPC } from './player/NPC.tsx';
 import { SoundsHandler } from './SoundsHandler.tsx';
 import LoadImages from './components/LoadImages.tsx';
 import { Objects } from "./Objects.tsx";
-import { DbzCharacter } from "./player/DbzCharacter.tsx";
+import { Character } from "./player/Character.tsx";
 import { Team } from "./player/Character.tsx";
 import { MainMenu } from "./components/MainMenu.tsx";
 import { StoryModeMenu } from "./components/StoryModeMenu.tsx";
@@ -19,9 +18,6 @@ function App() {
   const canvasHeight = 600;
   const [currentMenu, setCurrentMenu] = React.useState("mainMenu");
 
-  // useEffect(() => {
-  //   setTimeout(() => startBattle(), 1000);
-  // }, []);
   return (
     <div className="App">
       <MainMenu visible={currentMenu === "mainMenu"} setCurrentMenu={setCurrentMenu}/>
@@ -62,7 +58,7 @@ const startBattle = (userTeam, opponentTeam, background) => {
   // Initialize Players/Objects
   const backgroundNamek = new Background(0, 0, background);
 
-  const player = new DbzCharacter(100, 500, 54, 54, soundsHandler.getInstance(), Team.One, userTeam[0]);
+  const player = new Character(100, 500, 54, 54, soundsHandler.getInstance(), Team.One, userTeam[0]);
 
   const objects = new Objects(backgroundNamek, player);
   const npcs = [];

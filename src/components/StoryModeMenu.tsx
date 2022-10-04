@@ -19,7 +19,7 @@ const padList = (lst) => {
 
 export const StoryModeMenu: React.FC<StoryModeMenuProps> = ({ startBattle, setCurrentMenu, visible }) => {
 
-    const currentSaga = "Raditz Saga";
+    const currentSaga = "Saiyan Saga";
     const [currentSagaBattle, setCurrentSagaBattle] = useState(0);
     
     const data = storyModeObj[currentSaga][currentSagaBattle];
@@ -46,13 +46,13 @@ export const StoryModeMenu: React.FC<StoryModeMenuProps> = ({ startBattle, setCu
                             <div className="rightArrow" onClick={() => setCurrentSagaBattle(currentSagaBattle+1)}/>
                         </div>
                     </div>
-                    <img src={`./sprites/backgrounds/${background}.png`} />
+                    <img src={`./sprites/backgrounds/${background}.png`} alt={"background"}/>
                 </div>
                 <div className="fight-button" onClick={startFight}> FIGHT </div>
             </div>
             <div className="divider" />
             <div className="right">
-                <img src="/story_mode_thumbnails/goku_and_piccolo_vs_raditz.png" className="battle-thumbnail"/>
+                <img src="/story_mode_thumbnails/goku_and_piccolo_vs_raditz.png" className="battle-thumbnail" alt={"battle-thumbnail"}/>
                 <div className="bottom-container">
                     <div className="all-character-slots">
                         <div className="character-slots">
