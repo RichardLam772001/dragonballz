@@ -17,7 +17,7 @@ export class SpecialBeamCannon extends KiWave {
 
     constructor(objects: Objects, x, y, direction, owner, damage: number, ownerSpecialAttack: number) {
         super(objects, x, y, direction, owner, damage, ownerSpecialAttack);
-        super.speed = 6;
+        this.speed = 6;
         x = direction === Direction.left ? x - 12 : x;
         const head = {
             x: x, y: y, width: 14, height: 20, baseWidth: 0,
@@ -31,7 +31,7 @@ export class SpecialBeamCannon extends KiWave {
             x: x, y: y, width: 12, height: 20, baseWidth: 0,
             sprite: document.getElementById("special_beam_cannon_base")
         };
-        [super.kiWaveHead, super.kiWaveBody, super.kiWaveBase] = [head, body, base];
+        [this.kiWaveHead, this.kiWaveBody, this.kiWaveBase] = [head, body, base];
         this.collidedCharacters = [];
     }
     // Overrides handleOnCollide in KiWave class

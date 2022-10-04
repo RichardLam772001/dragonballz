@@ -19,6 +19,6 @@ export class DeathBeam extends KiWave {
             x: x, y: y, width: 10, height: 10, baseWidth: 0,
             sprite: document.getElementById("thin_violet_ki_wave_base")
         };
-        [super.kiWaveHead, super.kiWaveBody, super.kiWaveBase] = [head, body, base];
+        [this.kiWaveHead, this.kiWaveBody, this.kiWaveBase] = [head, body, base];
     }
 }
