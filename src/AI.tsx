@@ -11,6 +11,7 @@ enum AIState {
     fireKiBlastsFromDistance,
     attack,
     fireKiWavesFromDistance,
+    fireMaxPowerKiWavesFromDistance,
     rapidFireKiBlasts,
     selfExplosion
 }
@@ -49,6 +50,11 @@ export class AI {
         delay: number;
         wasMovingLeft: boolean;
     }
+    runIfTargetIsChargingKiBlastStates: {
+        state: number;
+        moveUp: number;
+        moveDown: number;
+    }
     rapidFireStates: {
         state: number
     }
@@ -78,16 +84,23 @@ export class AI {
         this.rapidFireStates = {
             state: 0
         }
+        this.runIfTargetIsChargingKiBlastStates = {
+            state: 0,
+            moveUp: 0,
+            moveDown: 0
+        }
         this.explosionStates = {
             state: 0
         }
-        setTimeout(() => {this.target = getClosestEnemy(npc, this.objects.getCharacters())}, 1);
+        setTimeout(() => {
+            this.target = getClosestEnemy(npc, this.objects.getCharacters());
+            console.log(this.target);
+        }, 1);
     }
     getActions(): actions {
         if (this.target === null) {
             return {up: 0, down: 0, left: 0, right: 0, c: 0, x: 0};
         }
-        console.log(this.target);
         if (this.target !== null && this.target.stats.health <= 0) {
             // If current target dead, find new target
             this.target = getClosestEnemy(this.npc, this.objects.getCharacters());
@@ -110,6 +123,8 @@ export class AI {
                 return this.fireKiBlasts(0);
             case AIState.fireKiWavesFromDistance:
                 return this.fireKiBlasts(100);
+            case AIState.fireMaxPowerKiWavesFromDistance:
+                return this.fireKiBlasts(199);
             case AIState.rapidFireKiBlasts:
                 return this.rapidfireKiBlasts();
             case AIState.selfExplosion:
@@ -129,21 +144,26 @@ export class AI {
             return;
         }
         if (this.stateTimer <= 0) {
-            switch(randomInt(0, 3)) {
+            switch(randomInt(0, 5)) {
                 case 0:
+                case 1:
                     this.state = AIState.attack;
                     this.stateTimer = randomInt(100, 250);
                     return;
-                case 1:
+                case 2:
                     this.state = AIState.fireKiBlastsFromDistance;
                     this.stateTimer = randomInt(100, 200);
                     return;
-                case 2:
+                case 3:
                     this.state = AIState.fireKiWavesFromDistance;
                     this.stateTimer = randomInt(150, 250);
                     return;
-                case 3:
+                case 4:
                     this.state = AIState.rapidFireKiBlasts;
+                    this.stateTimer = randomInt(150, 250);
+                    return;
+                case 5:
+                    this.state = AIState.fireMaxPowerKiWavesFromDistance;
                     this.stateTimer = randomInt(150, 250);
             }
         }
@@ -155,6 +175,7 @@ export class AI {
         const target = this.target;
         const targetCenter = target.getCenter();
         const npcCenter = this.npc.getCenter();
+
         if (getDistance(npcCenter, targetCenter) > 20) {
             // If was attacking, add delay
             if (this.chaseStates.wasAttacking) {
@@ -190,6 +211,47 @@ export class AI {
             else {
                 actions.down = 1;
             }
+        }
+        return actions;
+    }
+    runIfTargetIsChargingKiBlast() {
+        let actions: null | actions = null;
+        if (this.target.isChargingKiWave()) {
+            // target right of player
+            if (this.target.x - this.npc.x > 0 && this.target.direction === Direction.right) {
+                return null;
+            }
+            // target left of player
+            if (this.target.x - this.npc.x < 0 && this.target.direction === Direction.left) {
+                return null;
+            }
+
+            if (this.getDistanceFromTarget() < 100) {
+                actions = this.getAwayFromPlayer();
+            }
+            else {
+                if (this.runIfTargetIsChargingKiBlastStates.state === 0) {
+                    if (randomInt(0, 1) === 0) {
+                        this.runIfTargetIsChargingKiBlastStates.moveDown = randomInt(50, 100);
+                    }
+                    else {
+                        this.runIfTargetIsChargingKiBlastStates.moveUp = randomInt(50, 100);
+                    }
+                    this.runIfTargetIsChargingKiBlastStates.state = 1;
+                }
+            }
+        }
+
+        if (this.runIfTargetIsChargingKiBlastStates.moveDown > 0) {
+            actions = {up: 0, down: 1, left: 0, right: 0, c: 1, x: 0, z: 0}
+            this.runIfTargetIsChargingKiBlastStates.moveDown--;
+        }
+        else if (this.runIfTargetIsChargingKiBlastStates.moveUp > 0) {
+            actions = {up: 1, down: 0, left: 0, right: 0, c: 1, x: 0, z: 0}            
+            this.runIfTargetIsChargingKiBlastStates.moveUp--;
+        }
+        else {
+            this.runIfTargetIsChargingKiBlastStates.state = 0;
         }
         return actions;
     }
@@ -235,7 +297,7 @@ export class AI {
     fireKiBlasts(minimumEnergy: number) {
         // Decide what to fire
         if (this.kiBlastToFire === 0) {
-            this.kiBlastToFire = minimumEnergy + 100*Math.random();
+            this.kiBlastToFire = minimumEnergy + (200 - minimumEnergy)*Math.random();
         }
 
         const targetCenter = this.target.getCenter();
@@ -265,6 +327,7 @@ export class AI {
             else {
                 actions.up = 1;
             }
+            actions.c = 1;
             needAlignPositions = true;
         }
         // Face player
@@ -275,7 +338,7 @@ export class AI {
             this.npc.setDirection(Direction.left);
         }
         // Release Firing (and if player is aligned)
-        if (this.npc.kiBlastDamage >= this.kiBlastToFire && !needAlignPositions) {
+        if ((this.npc.kiBlastDamage >= this.kiBlastToFire || this.npc.stats.energy === 0) && !needAlignPositions) {
             actions.z = 0;
             this.kiBlastToFire = 0;
         }
@@ -356,5 +419,10 @@ export class AI {
             case 2:
                 return {up: 0, down: 0, left: 0, right: 0, c: 1, x: 1, z: 0};
         }
+    }
+    getDistanceFromTarget() {
+        const targetCenter = this.target.getCenter();
+        const npcCenter = this.npc.getCenter();
+        return getDistance(targetCenter, npcCenter);
     }
 }

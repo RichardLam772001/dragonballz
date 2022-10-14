@@ -3,6 +3,51 @@ import "./LoadImages.scss";
 
 const LoadImages: React.FC = () => {
 
+    const profilePics = [
+        "adult_gohan_pfp", "mystic_gohan_pfp",
+        "android_16_pfp", "nail_pfp",
+        "android_17_pfp", "namek_ssj_goku_pfp",
+        "android_18_pfp", "nappa_pfp",
+        "android_19_pfp", "oozaru_vegeta_pfp",
+        "android_saga_vegeta_pfp", "perfect_cell_pfp",
+        "assj_vegeta_pfp", "piccolo_with_weights_pfp",
+        "babidi_pfp", "pui_pui_pfp",
+        "burter_pfp", "saibaman_pfp",
+        "cell_jr_pfp", "semi_perfect_cell_pfp",
+        "cell_pfp", "spopovich_pfp",
+        "chiaotzu_pfp",
+        "cui_pfp", "ssj2_adult_gohan_pfp",
+        "dabura_pfp", "ssj2_gohan_pfp",
+        "dodoria_pfp", "ssj2_goku_pfp",
+        "evil_buu_pfp", "ssj2_vegeta_gi_pfp",
+        "fpssj_gohan_pfp", "ssj3_goku_pfp",
+        "fpssj_goku_pfp", "ssj3_gotenks_pfp",
+        "frieza_1_pfp", "ssj_adult_gohan_pfp",
+        "frieza_2_pfp", "ssj_future_trunks_pfp",
+        "frieza_3_pfp", "ssj_goku_pfp",
+        "frieza_4_pfp", "ssj_goten_pfp",
+        "frieza_5_pfp", "ssj_gotenks_pfp",
+        "future_trunks_pfp", "ssj_kid_trunks_pfp",
+        "gero_pfp", "ssj_vegeta_gi_pfp",
+        "ginyu_goku_pfp", "ssj_vegeta_pfp",
+        "ginyu_pfp", "ssj_vegito_pfp",
+        "goten_pfp", "super_buu_gohan_pfp",
+        "gotenks_pfp", "super_buu_gotenks_pfp",
+        "guldo_pfp", "super_buu_pfp",
+        "hyperbolic_assj_trunks_pfp", "supreme_kai_pfp",
+        "hyperbolic_ussj_trunks_pfp", "tien_pfp",
+        "jeice_pfp", "transformed_zarbon_pfp",
+        "kaioken_goku_pfp", "vegeta_gi_pfp",
+        "kid_buu_pfp", "vegeta_pfp",
+        "kid_gohan_pfp", "vegito_pfp",
+        "kid_trunks_pfp", "videl_pfp",
+        "king_cold_pfp", "yakon_pfp",
+        "krillin_pfp", "yamcha_pfp",
+        "majin_buu_pfp", "young_goku_pfp",
+        "majin_vegeta_pfp", "zarbon_pfp",
+        "mecha_frieza_pfp"
+    ];
+
     return (
         <div className="load-images">
             <img id="majin_buu" src="./sprites/characters/buu/majin_buu.png" alt={"sprite"}/>
@@ -50,6 +95,7 @@ const LoadImages: React.FC = () => {
             <img id="raditz" src="./sprites/characters/raditz/raditz.png" alt={"sprite"}/>
 
             <img id="tien" src="./sprites/characters/tien/tien.png" alt={"sprite"}/>
+            <img id="chiaotzu" src="./sprites/characters/chiaotzu/chiaotzu.png" alt={"sprite"}/>
             <img id="yamcha" src="./sprites/characters/yamcha/yamcha.png" alt={"sprite"}/>
 
             <img id="android_saga_future_trunks" src="./sprites/characters/future_trunks/android_saga_future_trunks.png" alt={"sprite"}/>
@@ -60,6 +106,11 @@ const LoadImages: React.FC = () => {
             <img id="great_ape_vegeta" src="./sprites/characters/vegeta/great_ape_vegeta.png" alt={"sprite"}/>
             <img id="ssj_vegeta" src="./sprites/characters/vegeta/ssj_vegeta.png" alt={"sprite"}/>
             <img id="assj_vegeta" src="./sprites/characters/vegeta/assj_vegeta.png" alt={"sprite"}/>
+
+            {profilePics.map((profile) =>
+                <img id={profile} src={`./sprites/profile_pics/${profile}.png`} alt={"sprite"} key={Math.random()}/>
+            )}
+
 
             <img id="background_namek" src="./sprites/backgrounds/namek.png" alt={"sprite"}/>
             <img id="hyperbolic_time_chamber" src="./sprites/backgrounds/hyperbolic_time_chamber.png" alt={"sprite"}/>
@@ -90,6 +141,12 @@ const LoadImages: React.FC = () => {
             <img id="super_giant_explosions" src="./sprites/explosions/super_giant_explosions.png" alt={"sprite"}/>
 
             <img id="green_charging_aura" src="./sprites/auras/green_aura.png" alt={"sprite"}/>
+            <img id="yellow_charging_aura" src="./sprites/auras/yellow_aura.png" alt={"sprite"}/>
+            <img id="red_charging_aura" src="./sprites/auras/red_aura.png" alt={"sprite"}/>
+            <img id="blue_charging_aura" src="./sprites/auras/blue_aura.png" alt={"sprite"}/>
+            <img id="white_charging_aura" src="./sprites/auras/white_aura.png" alt={"sprite"}/>
+            <img id="purple_charging_aura" src="./sprites/auras/purple_aura.png" alt={"sprite"}/>
+            <img id="pink_charging_aura" src="./sprites/auras/pink_aura.png" alt={"sprite"}/>
 
             <img id="small_blue_ki_wave_base" src="./sprites/ki_waves/small_blue_ki_wave_base.png" alt={"sprites"}/>
             <img id="small_blue_ki_wave_body" src="./sprites/ki_waves/small_blue_ki_wave_body.png" alt={"sprites"}/>
@@ -114,6 +171,11 @@ const LoadImages: React.FC = () => {
             <img id="special_beam_cannon_base" src="./sprites/ki_waves/special_beam_cannon_base.png" alt={"sprites"}/>
             <img id="special_beam_cannon_body" src="./sprites/ki_waves/special_beam_cannon_body.png" alt={"sprites"}/>
             <img id="special_beam_cannon_head" src="./sprites/ki_waves/special_beam_cannon_head.png" alt={"sprites"}/>
+
+            <img id="attack_icon" src="./menus/icons/attack_icon.png" alt={"sprites"}/>
+            <img id="defense_icon" src="./menus/icons/defense_icon.png" alt={"sprites"}/>
+            <img id="special_attack_icon" src="./menus/icons/special_attack_icon.png" alt={"sprites"}/>
+            <img id="speed_icon" src="./menus/icons/speed_icon.png" alt={"sprites"}/>
         </div>
     )
 }

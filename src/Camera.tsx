@@ -1,5 +1,7 @@
 // @ts-ignore
 import { isRectsIntersect, Polygon } from "./Utils.tsx";
+// @ts-ignore
+import { drawTimer } from "./drawTimer.tsx";
 
 export class Camera {
     ctx: HTMLElement | null;
@@ -7,12 +9,14 @@ export class Camera {
     y: number;
     width: number;
     height: number;
-    constructor(ctx) {
+    maxTimer: number;
+    constructor(ctx, timer) {
         this.ctx = ctx;
         this.x = 0;
         this.y = 0;
         this.width = 1500
         this.height = 600;
+        this.maxTimer = timer;
     }
     update(player, background) {
         // Tracks player
@@ -34,7 +38,7 @@ export class Camera {
             this.y = bounds_y2 - this.height;
         }
     }
-    drawScene(objects) {
+    drawScene(objects, timer) {
         const allObjects = objects.getAll();
         const cameraPolygon = new Polygon(this.x, this.y, this.width, this.height);
         for (const obj of allObjects) {
@@ -45,5 +49,7 @@ export class Camera {
                 obj.draw(this.ctx, drawPos);
             }
         }
+        // Draw Timer
+        drawTimer(this.ctx, timer, this.maxTimer);
     }
 }

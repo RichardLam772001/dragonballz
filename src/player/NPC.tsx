@@ -13,8 +13,8 @@ export class NPC {
     ai: AI;
     objects: Objects
 
-    constructor(x, y, team: Team, character, objects) {
-        this.npc = new Character(x, y, 54, 54, (new SoundsHandler()).getInstance(), team, character);
+    constructor(x, y, team: Team, character, objects, health) {
+        this.npc = new Character(x, y, 54, 54, (new SoundsHandler()).getInstance(), team, character, health);
         this.ai = new AI(objects, this.npc);
         this.objects = objects;
         this.objects.addNPC(this.npc);

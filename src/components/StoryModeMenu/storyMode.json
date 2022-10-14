@@ -1,0 +1,100 @@
+{
+    "storyMode" : {
+        "Saiyan Saga" : [
+            {
+                "userTeam" : [{"name": "raditz_saga_goku"}, {"name": "raditz_saga_krillin"}],
+                "opponentTeam" : [{"name": "raditz"}],
+                "background" : "kame_house",
+                "battle-thumbnail" : "goku_and_krillin_vs_raditz",
+                "title" : "Reunions",
+                "objectives" : "Survive the fight against Raditz!",
+                "timer" : 1800
+            },
+            {
+                "userTeam" : [{"name": "raditz_saga_goku"}, {"name": "raditz_saga_piccolo_without_weights"}],
+                "opponentTeam" : [{"name": "raditz"}],
+                "background" : "raditz_area",
+                "battle-thumbnail" : "goku_and_piccolo_vs_raditz",
+                "title" : "Unlikely Alliance",
+                "objectives" : "Defeat Raditz!"
+            },
+            {
+                "userTeam" : [{"name": "saiyan_saga_gohan", "health" : 200}],
+                "opponentTeam" : [{"name": "saiyan_saga_piccolo_with_weights"}],
+                "background" : "raditz_area",
+                "battle-thumbnail" : "kid_gohan_vs_piccolo",
+                "title" : "The Training",
+                "objectives" : "Survive the training with Piccolo!",
+                "timer" : 1800
+            },
+            {
+                "userTeam" : [
+                    {"name": "saiyan_saga_piccolo_without_weights"},
+                    {"name": "saiyan_saga_krillin"},
+                    {"name": "saiyan_saga_gohan"},
+                    {"name": "saiyan_saga_yamcha"},
+                    {"name": "saiyan_saga_tien"},
+                    {"name": "saiyan_saga_chiaotzu"}
+                ],
+                "opponentTeam" : [
+                    {"name": "saibaman"},
+                    {"name": "saibaman"},
+                    {"name": "saibaman"},
+                    {"name": "saibaman"},
+                    {"name": "saibaman"},
+                    {"name": "saibaman"}
+                ],
+                "background" : "wastelands",
+                "battle-thumbnail" : "z_fighters_vs_saibamen",
+                "title" : "Let the games begin!",
+                "objectives" : "Defeat all the Saibamen!"
+            },
+            {
+                "userTeam" : [
+                    {"name": "saiyan_saga_piccolo_without_weights", "health" : 300},
+                    {"name": "saiyan_saga_krillin", "health" : 300},
+                    {"name": "saiyan_saga_gohan", "health" : 300},
+                    {"name": "saiyan_saga_tien", "health" : 300},
+                    {"name": "saiyan_saga_chiaotzu", "health" : 300}
+                ],
+                "opponentTeam" : [{"name" : "nappa"}],
+                "background" : "wastelands",
+                "battle-thumbnail" : "saiyan_saga_z_fighters_vs_nappa",
+                "title" : "Mighty Nappa",
+                "objectives" : "Survive the fight against Nappa!"
+            },
+            {
+                "userTeam" : [{"name" : "saiyan_saga_goku"}],
+                "opponentTeam" : [{"name" : "nappa"}],
+                "background" : "wastelands",
+                "battle-thumbnail" : "saiyan_saga_goku_vs_nappa",
+                "title" : "It's over 9000!",
+                "objectives" : "Defeat Nappa!"
+            },
+            {
+                "userTeam" : [{"name" : "saiyan_saga_goku"}],
+                "opponentTeam" : [{"name" : "saiyan_saga_vegeta"}],
+                "background" : "wastelands",
+                "battle-thumbnail" : "saiyan_saga_goku_vs_vegeta",
+                "title" : "The decisive battle at last!",
+                "objectives" : "Defeat Vegeta!"
+            },
+            {
+                "userTeam" : [{"name" : "saiyan_saga_goku"}, {"name" : "saiyan_saga_krillin"}, {"name" : "saiyan_saga_gohan"}],
+                "opponentTeam" : [{"name" : "saiyan_saga_great_ape_vegeta"}],
+                "background" : "wastelands",
+                "battle-thumbnail" : "goku_krillin_gohan_vs_great_ape_vegeta",
+                "title" : "Saiyan Sized Secret",
+                "objectives" : "Defeat Vegeta!"
+            },
+            {
+                "userTeam" : [{"name" : "saiyan_saga_krillin", "health" : 200}, {"name" : "saiyan_saga_gohan", "health" : 200}],
+                "opponentTeam" : [{"name" : "saiyan_saga_vegeta", "health" : 300}],
+                "background" : "wastelands",
+                "battle-thumbnail" : "saiyan_saga_krillin_vs_vegeta_background",
+                "title" : "The worn out warriors",
+                "objectives" : "Defeat Vegeta!"
+            }
+        ]
+    }
+}

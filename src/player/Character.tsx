@@ -110,7 +110,7 @@ export class Character {
 
     maxEnergyLimit = 200;
 
-    constructor(x: number, y: number, width: number, height: number, sounds: Sounds, team: Team, id: string) {
+    constructor(x: number, y: number, width: number, height: number, sounds: Sounds, team: Team, id: string, health: number) {
         const characterStats = stats[id];
         this.name = id;
         this.x = x;
@@ -126,7 +126,7 @@ export class Character {
         this.isSuperChargingKiBlast = false;
 
         this.kiBlastDamage = 0;
-        this.stats = {health: 500,
+        this.stats = {health: health,
             attack: characterStats["attack"],
             defense: characterStats["defense"],
             specialAttack: characterStats["specialAttack"],
@@ -136,7 +136,6 @@ export class Character {
         this.maxHealth = 500;
         this.baseSpeed = calcBaseSpeed(this.stats.speed);
         this.statsDisplay = new StatsDisplay();
-        this.aura = new Aura();
         this.sounds = sounds;
         this.team = team;
 
@@ -152,7 +151,7 @@ export class Character {
         if (characterStats["height"]) {
             this.height = characterStats["height"];
         }
-        console.log(this.specialMoves);
+        this.aura = new Aura(characterStats["aura"]);
     }
     setCharacter(id: string) {
         this.name = id;
@@ -192,6 +191,7 @@ export class Character {
             if (stats[this.name]["transform"] !== undefined) {
                 this.setCharacter(stats[this.name]["transform"]);
                 this.stats.energy = 0;
+                this.sounds.playTransform();
             }
             // EXPLODE
             else if (this.specialMoves.selfExplosion) {
@@ -261,6 +261,7 @@ export class Character {
         if (stats["height"]) {
             this.height = stats["height"];
         }
+        this.aura = new Aura(stats["aura"]);
 
         this.specialMoves = {...emptySpecialMoves};
         const specialMoves = stats["specialMoves"];
@@ -357,13 +358,14 @@ export class Character {
                 new BigBangAttack(objects, kiBlastX, kiBlastY, this.direction, this, this.kiBlastDamage, this.stats.specialAttack);
             }
             else if (this.kiBlastDamage > 198 && this.specialMoves.specialBeamCannon) {
-                new SpecialBeamCannon(objects, kiBlastX, kiBlastY, this.direction, this, this.kiBlastDamage, this.stats.specialAttack);                
+                new SpecialBeamCannon(objects, kiBlastX, kiBlastY, this.direction, this, this.kiBlastDamage, this.stats.specialAttack);
+                this.sounds.playSpecialBeamCannon();
             }
             else {
                 new KiWave(objects, kiBlastX, kiBlastY, this.direction, this, this.kiBlastDamage, this.stats.specialAttack);
+                this.sounds.playFireKiWave();
             }
             this.kiBlastDamage = 0;
-            this.sounds.playFireKiBlast();
         }
         else if (this.kiBlastDamage > 0) {
             // Handle ki blast
@@ -372,16 +374,20 @@ export class Character {
             // Death beam
             if (this.kiBlastDamage < 30 && this.specialMoves.deathBeam) {
                 new DeathBeam(objects, kiBlastX, kiBlastY, this.direction, this, this.kiBlastDamage, this.stats.specialAttack);
+                this.sounds.playDeathBeam();
             }
             else {
                 new KiBlast(objects, kiBlastX, kiBlastY, this.direction, this, this.kiBlastDamage, this.stats.specialAttack);
+                this.sounds.playFireKiBlast();
             }
             this.kiBlastDamage = 0;
-            this.sounds.playFireKiBlast();
         }
     }
     isFiringKiWave() {
         return this.state === State.firing_ki_blast;
+    }
+    isChargingKiWave() {
+        return this.state === State.charging_ki_blast;
     }
     removeHealth(damage: number) {
         this.stats.health -= damage;

@@ -47,21 +47,23 @@ export const minZero = (number: number) => {
     return number >= 0 ? number : 0;
 }
 
+const damageScaler = 0.7;
+
 export const calculatePunchDamage = (attack: number, defense: number) => {
     const BASE_PUNCH_DAMAGE = 5;
-    return BASE_PUNCH_DAMAGE * attack / defense;
+    return damageScaler * (BASE_PUNCH_DAMAGE * attack / defense);
 }
 
 export const calculateKiBlastDamage = (kiBlastDamage: number, specialAttack: number, defense: number) => {
-    return kiBlastDamage * specialAttack / defense;
+    return damageScaler * (kiBlastDamage * specialAttack / defense);
 }
 
 export const calculateSelfExplosionDamage = (damage: number, specialAttack: number, defense: number) => {
-    return 1.1 * damage * specialAttack / defense;
+    return damageScaler * (1.1 * damage * specialAttack / defense);
 }
 
 export const calculateKiWaveDamage = (kiWaveDamage: number, specialAttack: number, defense: number) => {
-    return kiWaveDamage * specialAttack / defense;
+    return damageScaler * (kiWaveDamage * specialAttack / defense);
 }
 
 export const calcBaseSpeed = (speed: number) => {
@@ -75,4 +77,8 @@ export const getDistance = (points1, points2) => {
 
 export const randomInt = (a: number, b: number) => {
     return a + Math.floor(Math.random()*(b-a+1));
+}
+
+export const getProfilePicPath = (imageName: string) => {
+    return `./sprites/profile_pics/${imageName}_pfp.png`;
 }

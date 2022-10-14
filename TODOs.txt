@@ -1,3 +1,17 @@
+(DONE) Add custom healths for story mode battles
+Switch playable character during story mode menu
+(DONE) Add more sounds (ki wave, transform, death beam, special beam cannon)
+(DONE) Fix sounds 
+(DONE) Style title cards in story mode menu header
+Smarter AI - dodge ki blasts
+(DONE) Profile pics
+(DONE) Stats comparison display in GUI
+(DONE) Transform button in stats comparison GUI
+(DONE) Add icons to stats comparison GUI
+(DONE) Objectives description in GUI
+(DONE) Timer in battle for fights like nail vs frieza, goku & krillin vs raditz
+Exploration missions to find dragon balls or chase gregory/bubbles on king kai's place
+(DONE) Have next button appear on battles finishing
 (DONE) Add AI ability to use explosion ability
 (DONE) Saibaman/Majin SSJ2 Vegeta explosion ability
 (DONE) Piccolo w/o weights
@@ -24,7 +38,7 @@ Maybe Senzu Beans
 (DONE) Have ai have reaction time when player moves
 (DONE) Fix bug where ai fires even if not aligned
 (DONE) Have body disappear if enough damage is dealt
-Different color auras
+(DONE) Different color auras
 (DONE) AI - basic
 (DONE) ssj3 goku, ssj goku
 Have stats displays move if characters are close and displays are overlapping
