@@ -38,7 +38,12 @@ export class SpecialBeamCannon extends KiWave {
     handleOnCollide(character) {
         if (this.collidedCharacters.indexOf(character) === -1) {
             this.objects.addExplosion(new Explosions(this.kiWaveHead.x, this.kiWaveHead.y, this.objects, this.damage));
-            character.removeHealth(calculateKiWaveDamage(this.damage, this.ownerSpecialAttack, character.stats.defense));
+            if (character.specialMoves.absorbEnergy) {
+                character.addEnergy(this.damage);
+            }
+            else {
+                character.removeHealth(calculateKiWaveDamage(this.damage, this.ownerSpecialAttack, character.stats.defense));
+            }
             this.collidedCharacters.push(character);
         }
     }

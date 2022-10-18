@@ -36,17 +36,26 @@ export const CharacterDisplays: React.FC<CharacterDisplaysProps> = ({userTeam, o
         setUserIndex(currentUserIndex);
     }
     const transformUser = () => {
-        setUserTransformation(userTransformation + 1);
+        let nextUserTransformation = userTransformation + 1;
+        if (nextUserTransformation > userTeam[userIndex].maxTransformations) {
+            nextUserTransformation = 0;
+        }
+        setUserTransformation(nextUserTransformation);
     }
     const transformOpponent = () => {
-        setOpponentTransformation(opponentTransformation + 1);
+        let nextOpponentTransformation = opponentTransformation + 1;
+        if (nextOpponentTransformation > opponentTeam[opponentIndex].maxTransformations) {
+            nextOpponentTransformation = 0;
+        }
+        setOpponentTransformation(nextOpponentTransformation);
     }
     const nextOpponentIndex = () => {
         let currentOpponentIndex = opponentIndex;
         currentOpponentIndex += 1;
-        if (currentOpponentIndex >= opponentTeam.filter(opponent => opponent !== "").length) {
+        if (currentOpponentIndex >= opponentTeam.filter(opponent => opponent.name !== "").length) {
             currentOpponentIndex = 0;
         }
+        console.log(opponentIndex);
         setOpponentIndex(currentOpponentIndex);
     }
 
@@ -74,8 +83,11 @@ const getHighestStat = (userTeam, opponentTeam) => {
         let userStats = statsJson[userName];
 
         // Gets transformed version of user
-        while (userStats["transform"]) {
+        let totalTransformations = 0;
+        const maxTransformations = user.maxTransformations ? user.maxTransformations : 1000;
+        while (userStats["transform"] && totalTransformations < maxTransformations) {
             userStats = statsJson[userStats["transform"]];
+            totalTransformations++;
         }
 
         if (userStats.attack > highestStat) {
@@ -121,7 +133,9 @@ const renderCharacters = (userTeam, opponentTeam, userIndex, opponentIndex, user
             ctx.fillStyle = getStatBarColor(stat);
             drawBar(x + i*(barWidth + 5), 30 + userHeight, barWidth, (stat/highestStat)*maxBarHeight);
             ctx.drawImage(
+                // @ts-ignore
                 icon, 0, 0, icon?.width, icon?.height,
+                // @ts-ignore
                 x + i*(barWidth + 5), 30 + userHeight, icon?.width, icon?.height
             );
         }
@@ -156,13 +170,17 @@ const renderCharacters = (userTeam, opponentTeam, userIndex, opponentIndex, user
 
     const startingXpos = 22;
 
+    const adjustedUserWidth = userWidth > 54 ? 54 : userWidth;
+    const adjustedUserHeight = userHeight > 54 ? 54 : userHeight;
     ctx.drawImage(
         userImage, 0, 0, userWidth, userHeight,
-        startingXpos, 30, 54, userWidth*54/userHeight
+        startingXpos, 30, adjustedUserWidth, adjustedUserHeight
     );
+    const adjustedOpponentWidth = opponentWidth > 54 ? 54 : opponentWidth;
+    const adjustedOpponentHeight = opponentHeight > 54 ? 54 : opponentHeight;
     ctx.drawImage(
         opponentImage, opponentWidth, 0, opponentWidth, opponentHeight,
-        startingXpos + 200, 30, 54, opponentWidth*54/opponentHeight
+        startingXpos + 200, 30 + (54 - adjustedOpponentHeight), adjustedOpponentWidth, adjustedOpponentHeight
     );
     drawStatsBars(startingXpos + 60, ctx, userStats);
     drawStatsBars(startingXpos + 60 + 55 + 25, ctx, opponentStats);

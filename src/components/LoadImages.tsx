@@ -11,7 +11,7 @@ const LoadImages: React.FC = () => {
         "android_19_pfp", "oozaru_vegeta_pfp",
         "android_saga_vegeta_pfp", "perfect_cell_pfp",
         "assj_vegeta_pfp", "piccolo_with_weights_pfp",
-        "babidi_pfp", "pui_pui_pfp",
+        "babidi_pfp", "pui_pui_pfp", "recoome_pfp",
         "burter_pfp", "saibaman_pfp",
         "cell_jr_pfp", "semi_perfect_cell_pfp",
         "cell_pfp", "spopovich_pfp",
@@ -23,12 +23,12 @@ const LoadImages: React.FC = () => {
         "fpssj_gohan_pfp", "ssj3_goku_pfp",
         "fpssj_goku_pfp", "ssj3_gotenks_pfp",
         "frieza_1_pfp", "ssj_adult_gohan_pfp",
-        "frieza_2_pfp", "ssj_future_trunks_pfp",
+        "frieza_2_pfp", "android_saga_ssj_future_trunks_pfp",
         "frieza_3_pfp", "ssj_goku_pfp",
         "frieza_4_pfp", "ssj_goten_pfp",
         "frieza_5_pfp", "ssj_gotenks_pfp",
-        "future_trunks_pfp", "ssj_kid_trunks_pfp",
-        "gero_pfp", "ssj_vegeta_gi_pfp",
+        "android_saga_future_trunks_pfp", "ssj_kid_trunks_pfp",
+        "dr_gero_pfp", "ssj_vegeta_gi_pfp",
         "ginyu_goku_pfp", "ssj_vegeta_pfp",
         "ginyu_pfp", "ssj_vegito_pfp",
         "goten_pfp", "super_buu_gohan_pfp",
@@ -61,6 +61,7 @@ const LoadImages: React.FC = () => {
             <img id="burter" src="./sprites/characters/ginyu_force/burter.png" alt={"sprite"}/>
             <img id="jeice" src="./sprites/characters/ginyu_force/jeice.png" alt={"sprite"}/>
             <img id="ginyu" src="./sprites/characters/ginyu_force/ginyu.png" alt={"sprite"}/>
+            <img id="ginyu_goku" src="./sprites/characters/ginyu_force/ginyu_goku.png" alt={"sprite"}/>
 
             <img id="frieza_1" src="./sprites/characters/frieza/frieza_1.png" alt={"sprite"}/>
             <img id="frieza_2" src="./sprites/characters/frieza/frieza_2.png" alt={"sprite"}/>
@@ -71,9 +72,13 @@ const LoadImages: React.FC = () => {
             <img id="king_cold" src="./sprites/characters/king_cold/king_cold.png" alt={"sprite"}/>
 
             <img id="cell_jr" src="./sprites/characters/cell_jr/cell_jr.png" alt={"sprite"}/>
+            <img id="imperfect_cell" src="./sprites/characters/cell/imperfect_cell.png" alt={"sprite"}/>
+            <img id="semi_perfect_cell" src="./sprites/characters/cell/semi_perfect_cell.png" alt={"sprite"}/>
+            <img id="perfect_cell" src="./sprites/characters/cell/perfect_cell.png" alt={"sprite"}/>
 
             <img id="kid_gohan" src="./sprites/characters/gohan/kid_gohan.png" alt={"sprite"}/>
             <img id="mystic_gohan" src="./sprites/characters/gohan/mystic_gohan.png" alt={"sprite"}/>
+            <img id="teen_gohan" src="./sprites/characters/gohan/teen_gohan.png" alt={"sprite"}/>
             <img id="fpssj_teen_gohan" src="./sprites/characters/gohan/fpssj_teen_gohan.png" alt={"sprite"}/>
             <img id="ssj2_teen_gohan" src="./sprites/characters/gohan/ssj2_teen_gohan.png" alt={"sprite"}/>
 
@@ -82,6 +87,7 @@ const LoadImages: React.FC = () => {
             <img id="kaioken_stage_2_goku" src="./sprites/characters/goku/kaioken_stage_2_goku.png" alt={"sprite"}/>
             <img id="namek_ssj_goku" src="./sprites/characters/goku/namek_ssj_goku.png" alt={"sprite"}/>
             <img id="ssj_goku" src="./sprites/characters/goku/ssj_goku.png" alt={"sprite"}/>
+            <img id="fpssj_goku" src="./sprites/characters/goku/fpssj_goku.png" alt={"sprite"}/>
             <img id="ssj3_goku" src="./sprites/characters/goku/ssj3_goku.png" alt={"sprite"}/>
 
             <img id="krillin" src="./sprites/characters/krillin/krillin.png" alt={"sprite"}/>
@@ -91,6 +97,7 @@ const LoadImages: React.FC = () => {
 
             <img id="piccolo_with_weights" src="./sprites/characters/piccolo/piccolo_with_weights.png" alt={"sprite"}/>
             <img id="piccolo_without_weights" src="./sprites/characters/piccolo/piccolo_without_weights.png" alt={"sprite"}/>
+            <img id="nail" src="./sprites/characters/nail/nail.png" alt={"sprite"}/>
 
             <img id="raditz" src="./sprites/characters/raditz/raditz.png" alt={"sprite"}/>
 
@@ -100,7 +107,16 @@ const LoadImages: React.FC = () => {
 
             <img id="android_saga_future_trunks" src="./sprites/characters/future_trunks/android_saga_future_trunks.png" alt={"sprite"}/>
             <img id="android_saga_ssj_future_trunks" src="./sprites/characters/future_trunks/android_saga_ssj_future_trunks.png" alt={"sprite"}/>
+            <img id="future_trunks" src="./sprites/characters/future_trunks/future_trunks.png" alt={"sprite"}/>
+            <img id="ssj_future_trunks" src="./sprites/characters/future_trunks/ssj_future_trunks.png" alt={"sprite"}/>
             <img id="assj_future_trunks" src="./sprites/characters/future_trunks/assj_future_trunks.png" alt={"sprite"}/>
+            <img id="ussj_future_trunks" src="./sprites/characters/future_trunks/ussj_future_trunks.png" alt={"sprite"}/>
+
+            <img id="dr_gero" src="./sprites/characters/dr_gero/dr_gero.png" alt={"sprite"}/>
+            <img id="android_19" src="./sprites/characters/android_19/android_19.png" alt={"sprite"}/>
+            <img id="android_18" src="./sprites/characters/android_18/android_18.png" alt={"sprite"}/>
+            <img id="android_17" src="./sprites/characters/android_17/android_17.png" alt={"sprite"}/>
+            <img id="android_16" src="./sprites/characters/android_16/android_16.png" alt={"sprite"}/>
 
             <img id="vegeta" src="./sprites/characters/vegeta/vegeta.png" alt={"sprite"}/>
             <img id="great_ape_vegeta" src="./sprites/characters/vegeta/great_ape_vegeta.png" alt={"sprite"}/>
@@ -112,11 +128,16 @@ const LoadImages: React.FC = () => {
             )}
 
 
-            <img id="background_namek" src="./sprites/backgrounds/namek.png" alt={"sprite"}/>
+            <img id="namek" src="./sprites/backgrounds/namek.png" alt={"sprite"}/>
             <img id="hyperbolic_time_chamber" src="./sprites/backgrounds/hyperbolic_time_chamber.png" alt={"sprite"}/>
             <img id="kame_house" src="./sprites/backgrounds/kame_house.png" alt={"sprite"}/>
             <img id="raditz_area" src="./sprites/backgrounds/raditz_area.png" alt={"sprite"}/>
             <img id="wastelands" src="./sprites/backgrounds/wastelands.png" alt={"sprite"}/>
+            <img id="exploding_namek" src="./sprites/backgrounds/exploding_namek.png" alt={"sprite"}/>
+            <img id="friezas_ship" src="./sprites/backgrounds/friezas_ship.png" alt={"sprite"}/>
+            <img id="city" src="./sprites/backgrounds/city.png" alt={"sprite"}/>
+            <img id="cliff_side_road" src="./sprites/backgrounds/cliff_side_road.png" alt={"sprite"}/>
+            <img id="cell_games" src="./sprites/backgrounds/cell_games.png" alt={"sprite"}/>
 
             <img id="small_ki_blast" src="./sprites/ki_blasts/small_ki_blast.png" alt={"sprite"}/>
             <img id="medium_ki_blast" src="./sprites/ki_blasts/medium_ki_blast.png" alt={"sprite"}/>

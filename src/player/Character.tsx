@@ -70,13 +70,17 @@ interface SpecialMoves {
     regeneration: boolean;
     specialBeamCannon: boolean;
     selfExplosion: boolean;
+    absorbEnergy: boolean;
+    infiniteEnergy: boolean;
 }
 const emptySpecialMoves: SpecialMoves = {
     deathBeam: false,
     bigBangAttack: false,
     regeneration: false,
     specialBeamCannon: false,
-    selfExplosion: false
+    selfExplosion: false,
+    absorbEnergy: false,
+    infiniteEnergy: false
 }
 
 const stats = statsJson;
@@ -94,6 +98,8 @@ export class Character {
     state: State;
     attackState: AttackState;
     maxHealth: number;
+    currentNumOfTransformations: number;
+    maxTransformations: number;
 
     canAttack: boolean;
     isChargingKiBlast: boolean;
@@ -110,7 +116,7 @@ export class Character {
 
     maxEnergyLimit = 200;
 
-    constructor(x: number, y: number, width: number, height: number, sounds: Sounds, team: Team, id: string, health: number) {
+    constructor(x: number, y: number, width: number, height: number, sounds: Sounds, team: Team, id: string, health: number, maxTransformations = 1000) {
         const characterStats = stats[id];
         this.name = id;
         this.x = x;
@@ -134,6 +140,9 @@ export class Character {
             energy: 0
         };
         this.maxHealth = 500;
+        this.currentNumOfTransformations = 0;
+        this.maxTransformations = maxTransformations;
+
         this.baseSpeed = calcBaseSpeed(this.stats.speed);
         this.statsDisplay = new StatsDisplay();
         this.sounds = sounds;
@@ -188,10 +197,8 @@ export class Character {
 
         if (this.stats.energy === 200 && actions.x && actions.c) {
             // TRANSFORM
-            if (stats[this.name]["transform"] !== undefined) {
-                this.setCharacter(stats[this.name]["transform"]);
-                this.stats.energy = 0;
-                this.sounds.playTransform();
+            if (this.canTransform()) {
+                this.transform();
             }
             // EXPLODE
             else if (this.specialMoves.selfExplosion) {
@@ -210,8 +217,12 @@ export class Character {
         if (actions.z) {
             this.state = State.charging_ki_blast;
             if (this.stats.energy > 0) {
-                this.stats.energy-=1;
-                this.kiBlastDamage+=1;
+                if (!this.specialMoves.infiniteEnergy) {
+                    this.stats.energy-=1;
+                }
+                if (this.kiBlastDamage < 200) {
+                    this.kiBlastDamage+=1;
+                }
             }
             if (this.kiBlastDamage > 170) {
                 this.isSuperChargingKiBlast = true;
@@ -233,9 +244,7 @@ export class Character {
         if (actions.c) {
             if (!isMoving && !isChargingKiBlast && !isFiringKiBlast) {
                 this.state = State.charging;
-                if (this.stats.energy < this.maxEnergyLimit) {
-                    this.stats.energy+=1;
-                }
+                this.addEnergy(1);
                 isCharging = true;
             }
         }
@@ -247,6 +256,14 @@ export class Character {
             this.state = State.standing;
         }
         return;
+    }
+    addEnergy(num) {
+        if (this.stats.energy < this.maxEnergyLimit) {
+            this.stats.energy+=num;
+        }
+        if (this.stats.energy > this.maxEnergyLimit) {
+            this.stats.energy = this.maxEnergyLimit;
+        }
     }
     setStats(stats) {
         this.stats.attack = stats.attack;
@@ -268,6 +285,15 @@ export class Character {
         for (const specialMove in specialMoves) {
             this.specialMoves[specialMove] = specialMoves[specialMove];
         }
+    }
+    canTransform() {
+        return stats[this.name]["transform"] !== undefined && this.currentNumOfTransformations < this.maxTransformations;
+    }
+    transform() {
+        this.setCharacter(stats[this.name]["transform"]);
+        this.stats.energy = 0;
+        this.sounds.playTransform();
+        this.currentNumOfTransformations++;
     }
     updateFromEnvironment(updates: EnvironmentUpdates) {
         if (updates.dealDamage) {

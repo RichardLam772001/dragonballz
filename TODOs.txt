@@ -1,5 +1,15 @@
+Add tri beam push back enemy
+(DONE) Add ability to have infinite energy
+(DONE) Add ability to absorb energy
+Add sounds to story mode menu
+Add taunts (e.g frieza doing a "come at me" gesture with his hands as an emoji above his head or something)
+(DONE) Add max transformations (Make sure to update canTransform() function, and comparisons display)
+(DONE) Add AI ability to transform
+(DONE) Add big ki waves destroy small ki blasts (or even if ki blasts/ki waves have big enough gap in power, destroy the smaller one)
+Add aggressive behavior to AI (more punching)
+Add that when AI is shot at, switch to target that attacked
 (DONE) Add custom healths for story mode battles
-Switch playable character during story mode menu
+(DONE) Switch playable character during story mode menu
 (DONE) Add more sounds (ki wave, transform, death beam, special beam cannon)
 (DONE) Fix sounds 
 (DONE) Style title cards in story mode menu header

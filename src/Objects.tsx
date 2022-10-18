@@ -5,6 +5,8 @@ import { Character } from "./player/Character.tsx";
 // @ts-ignore
 import { KiBlast } from "./KiBlast.tsx";
 // @ts-ignore
+import { KiWave } from "./KiWave.tsx";
+// @ts-ignore
 import { Explosions } from "./Explosions.tsx";
 
 export class Objects {
@@ -12,7 +14,7 @@ export class Objects {
     background: Background;
     player: Character;
     npcs: Character[];
-    kiBlasts: KiBlast[];
+    kiBlasts: (KiBlast | KiWave)[];
     explosions: Explosions[];
 
     constructor(background, player) {

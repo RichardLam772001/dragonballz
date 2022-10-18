@@ -67,7 +67,12 @@ export class KiBlast {
             const kiBlastPolygon = new Polygon(this.getDimensions());
             if (character !== this.owner && character.getTeam() !== this.owner.getTeam() && isRectsIntersect(charPolygon, kiBlastPolygon)) {
                 this.objects.addExplosion(new Explosions(this.x, this.y, this.objects, this.damage));
-                character.removeHealth(calculateKiBlastDamage(this.damage, this.ownerSpecialAttack, character.stats.defense));
+                if (character.specialMoves.absorbEnergy) {
+                    character.addEnergy(this.damage);
+                }
+                else {
+                    character.removeHealth(calculateKiBlastDamage(this.damage, this.ownerSpecialAttack, character.stats.defense));
+                }
                 this.removeSelf();
             }
         }
@@ -87,6 +92,9 @@ export class KiBlast {
     }
     setImage(image: HTMLElement | null) {
         this.image = image;
+    }
+    getClass() {
+        return "kiblast";
     }
     draw(ctx: any, drawPos: any) {
         ctx.drawImage(

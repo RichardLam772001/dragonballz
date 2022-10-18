@@ -150,9 +150,33 @@
                             0 0 0 1px #BCBCBC,
                             0 0 0 2px #868686,
                             0 0 0 3px #575757;
-                        img {
+                        position: relative;
+                        .selected-slot {
+                            position: absolute;
                             width: 100%;
                             height: 100%;
+                            border: 2px solid white;
+                            box-shadow: 0 0 6px 3px #FFAA00;
+                            box-sizing: border-box;
+                            cursor: pointer;
+                        }
+                        img {
+                            position: absolute;
+                            width: 100%;
+                            height: 100%;
+                        }
+                        .glow-on-hover {
+                            position: absolute;
+                            width: 100%;
+                            height: 100%;
+                        }
+                        .glow-on-hover:hover {
+                            box-shadow: 
+                                0 0 15px 7px #fff,
+                                0 0 25px 15px #FFAA00;
+                        }
+                        .cursor-pointer {
+                            cursor: pointer;
                         }
                     }
                 }

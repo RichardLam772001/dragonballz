@@ -7,7 +7,7 @@ import { Character } from "./player/Character.tsx";
 // @ts-ignore
 import { Direction } from "./player/Character.tsx";
 // @ts-ignore
-import { isRectsIntersect, Polygon, calculateKiWaveDamage } from "./Utils.tsx";
+import { isRectsIntersect, Polygon, calculateKiWaveDamage, calculateKiBlastDamage } from "./Utils.tsx";
 
 interface KiWaveComponent {
     x: number;
@@ -148,6 +148,13 @@ export class KiWave {
                 this.handleOnCollide(character);
             }
         }
+        for (const kiBlast of this.objects.getKiBlasts()) {
+            const kiBlastPolygon = new Polygon(kiBlast.getDimensions());
+            const thisKiBlastPolygon = new Polygon(this.getDimensions());
+            if (this.owner !== kiBlast.owner && this.owner.getTeam() !== kiBlast.owner.getTeam() && isRectsIntersect(kiBlastPolygon, thisKiBlastPolygon)) {
+                this.handleCollideKiBlast(kiBlast);
+            }
+        }
         if (!this.owner.isFiringKiWave()) {
             this.grow = false;
         }
@@ -155,11 +162,28 @@ export class KiWave {
     }
     handleOnCollide(character) {
         this.objects.addExplosion(new Explosions(this.kiWaveHead.x, this.kiWaveHead.y, this.objects, this.damage));
-        character.removeHealth(calculateKiWaveDamage(this.damage, this.ownerSpecialAttack, character.stats.defense));
+        if (character.specialMoves.absorbEnergy) {
+            character.addEnergy(this.damage);
+        }
+        else {
+            character.removeHealth(calculateKiWaveDamage(this.damage, this.ownerSpecialAttack, character.stats.defense));
+        }
         this.#removeSelf();
+    }
+    handleCollideKiBlast(kiBlast) {
+        if (kiBlast.getClass() === 'kiblast') {
+            const kiBlastDamage = calculateKiBlastDamage(kiBlast.damage, kiBlast.owner.stats.specialAttack, 1);
+            const thisKiWaveDamage = calculateKiWaveDamage(this.damage, this.owner.stats.specialAttack, 1);
+            if (kiBlastDamage < 0.5 * thisKiWaveDamage) {
+                this.objects.removeKiBlast(kiBlast);
+            }
+        }
     }
     #removeSelf() {
         this.objects.removeKiBlast(this);
+    }
+    getClass() {
+        return "kiwave";
     }
     draw(ctx, drawPos: any) {
 

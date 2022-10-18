@@ -73,7 +73,7 @@ const showNextButton = (objects) => {
   return bool;
 }
 
-const startBattle = (userTeam, opponentTeam, background, runAnimation, setShowNextButton, timer) => {
+const startBattle = (userTeam, opponentTeam, background, runAnimation, setShowNextButton, timer, playerIndex) => {
 
   const animate = () => {
     if (runAnimation.getRunAnimation()) {
@@ -112,22 +112,27 @@ const startBattle = (userTeam, opponentTeam, background, runAnimation, setShowNe
   const soundsHandler = new SoundsHandler();
 
   runAnimation.startAnimation();
+  setShowNextButton(false);
 
   // Initialize Players/Objects
   const DEFAULT_HEALTH = 500;
 
   const backgroundNamek = new Background(0, 0, background);
 
-  const playerHealth = userTeam[0].health ? userTeam[0].health : DEFAULT_HEALTH;
-  const player = new Character(100, 500, 54, 54, soundsHandler.getInstance(), Team.One, userTeam[0].name, playerHealth);
+  const playerObj = userTeam[playerIndex];
+  const playerHealth = playerObj.health ? playerObj.health : DEFAULT_HEALTH;
+  const player = new Character(100, 500, 54, 54, soundsHandler.getInstance(), Team.One, playerObj.name, playerHealth, playerObj.maxTransformations);
 
   const objects = new Objects(backgroundNamek, player);
   const npcs = [];
-  for (let i=1; i < userTeam.length; i++) {
+  for (let i=0; i < userTeam.length; i++) {
+    if (i === playerIndex) {
+      continue;
+    }
     const obj = userTeam[i].name;
     const health = userTeam[i].health ? userTeam[i].health : DEFAULT_HEALTH;
     if (obj !== "") {
-      npcs.push(new NPC(100, 500, Team.One, obj, objects, health));
+      npcs.push(new NPC(100, 500, Team.One, obj, objects, health, userTeam[i].maxTransformations));
     }
   }
 
@@ -135,7 +140,7 @@ const startBattle = (userTeam, opponentTeam, background, runAnimation, setShowNe
     const obj = opponentTeam[i].name;
     const health = opponentTeam[i].health ? opponentTeam[i].health : DEFAULT_HEALTH;
     if (obj !== "") {
-      npcs.push(new NPC(1400, 500, Team.Two, obj, objects, health));
+      npcs.push(new NPC(1400, 500, Team.Two, obj, objects, health, opponentTeam[i].maxTransformations));
     }
   }
 

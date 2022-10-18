@@ -13,7 +13,8 @@ enum AIState {
     fireKiWavesFromDistance,
     fireMaxPowerKiWavesFromDistance,
     rapidFireKiBlasts,
-    selfExplosion
+    selfExplosion,
+    transform
 }
 
 const getClosestEnemy = (self: Character, allCharacters: Character[]) => {
@@ -129,6 +130,8 @@ export class AI {
                 return this.rapidfireKiBlasts();
             case AIState.selfExplosion:
                 return this.selfExplosion();
+            case AIState.transform:
+                return this.transform();
         }
     }
     handleTarget() {
@@ -141,6 +144,10 @@ export class AI {
     handleState() {
         if (this.npc.specialMoves.selfExplosion && this.npc.stats.health < 100) {
             this.state = AIState.selfExplosion;
+            return;
+        }
+        if (this.npc.canTransform()) {
+            this.state = AIState.transform;
             return;
         }
         if (this.stateTimer <= 0) {
@@ -419,6 +426,12 @@ export class AI {
             case 2:
                 return {up: 0, down: 0, left: 0, right: 0, c: 1, x: 1, z: 0};
         }
+    }
+    transform() {
+        if (this.npc.energy < 200) {
+            return this.charge();
+        }
+        return {up: 0, down: 0, left: 0, right: 0, c: 1, x: 1, z: 0};
     }
     getDistanceFromTarget() {
         const targetCenter = this.target.getCenter();

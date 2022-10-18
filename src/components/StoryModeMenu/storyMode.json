@@ -51,17 +51,18 @@
             },
             {
                 "userTeam" : [
-                    {"name": "saiyan_saga_piccolo_without_weights", "health" : 300},
-                    {"name": "saiyan_saga_krillin", "health" : 300},
-                    {"name": "saiyan_saga_gohan", "health" : 300},
-                    {"name": "saiyan_saga_tien", "health" : 300},
-                    {"name": "saiyan_saga_chiaotzu", "health" : 300}
+                    {"name": "saiyan_saga_piccolo_without_weights", "health" : 200},
+                    {"name": "saiyan_saga_krillin", "health" : 200},
+                    {"name": "saiyan_saga_gohan", "health" : 200},
+                    {"name": "saiyan_saga_tien", "health" : 200},
+                    {"name": "saiyan_saga_chiaotzu", "health" : 200}
                 ],
                 "opponentTeam" : [{"name" : "nappa"}],
                 "background" : "wastelands",
                 "battle-thumbnail" : "saiyan_saga_z_fighters_vs_nappa",
                 "title" : "Mighty Nappa",
-                "objectives" : "Survive the fight against Nappa!"
+                "objectives" : "Survive the fight against Nappa!",
+                "timer" : 1800
             },
             {
                 "userTeam" : [{"name" : "saiyan_saga_goku"}],
@@ -94,6 +95,385 @@
                 "battle-thumbnail" : "saiyan_saga_krillin_vs_vegeta_background",
                 "title" : "The worn out warriors",
                 "objectives" : "Defeat Vegeta!"
+            }
+        ],
+        "Namek Saga" : [
+            {
+                "userTeam" : [{"name": "saiyan_saga_vegeta"}],
+                "opponentTeam" : [{"name": "cui", "health" : 300}],
+                "background" : "namek",
+                "battle-thumbnail" : "namek_saga_vegeta_vs_cui",
+                "title" : "Vegeta's True Power!",
+                "objectives" : "Defeat Cui!"
+            },
+            {
+                "userTeam" : [{"name": "saiyan_saga_vegeta"}],
+                "opponentTeam" : [{"name": "dodoria", "health" : 300}],
+                "background" : "namek",
+                "battle-thumbnail" : "namek_saga_vegeta_vs_dodoria",
+                "title" : "The prince fights back",
+                "objectives" : "Defeat Dodoria!"
+            },
+            {
+                "userTeam" : [{"name": "saiyan_saga_vegeta", "health" : 300}],
+                "opponentTeam" : [{"name": "zarbon"}],
+                "background" : "namek",
+                "battle-thumbnail" : "namek_saga_vegeta_vs_zarbon_round_1",
+                "title" : "Beauty and the Beast",
+                "objectives" : "Survive the fight against Zarbon!",
+                "timer" : 1800
+            },
+            {
+                "userTeam" : [{"name": "namek_saga_vegeta"}],
+                "opponentTeam" : [{"name": "transformed_zarbon"}],
+                "background" : "namek",
+                "battle-thumbnail" : "namek_saga_vegeta_vs_zarbon_round_2",
+                "title" : "Zarbon's Mission",
+                "objectives" : "Defeat Zarbon!"
+            }
+        ],
+        "Ginyu Force Saga" : [
+            {
+                "userTeam" : [{"name": "namek_saga_gohan"}, {"name" : "namek_saga_krillin"}],
+                "opponentTeam" : [{"name": "guldo"}],
+                "background" : "namek",
+                "battle-thumbnail" : "ginyu_force_saga_krillin_gohan_vs_guldo",
+                "title" : "The Ginyu Force",
+                "objectives" : "Defeat Guldo!"
+            },
+            {
+                "userTeam" : [{"name": "saiyan_saga_vegeta", "health" : 250}, {"name": "namek_saga_gohan", "health" : 200}, {"name" : "namek_saga_krillin", "health" : 200}],
+                "opponentTeam" : [{"name": "recoome"}],
+                "background" : "namek",
+                "battle-thumbnail" : "ginyu_force_saga_vegeta_vs_recoome",
+                "title" : "Vegeta vs Recoome",
+                "objectives" : "Survive the fight against Recoome!",
+                "timer" : 1800
+            },
+            {
+                "userTeam" : [{"name": "namek_saga_goku", "maxTransformations" : 2}],
+                "opponentTeam" : [{"name": "recoome", "health" : 300}],
+                "background" : "namek",
+                "battle-thumbnail" : "ginyu_force_saga_goku_vs_recoome",
+                "title" : "Goku has landed",
+                "objectives" : "Defeat Recoome!"
+            },
+            {
+                "userTeam" : [{"name": "namek_saga_goku", "maxTransformations" : 2}],
+                "opponentTeam" : [{"name": "burter", "health" : 250}, {"name" : "jeice", "health" : 250}],
+                "background" : "namek",
+                "battle-thumbnail" : "ginyu_force_saga_goku_vs_burter_jeice",
+                "title" : "The fastest in the Universe?",
+                "objectives" : "Defeat Burter and Jeice!"
+            },
+            {
+                "userTeam" : [{"name": "namek_saga_goku", "maxTransformations" : 2}],
+                "opponentTeam" : [{"name": "ginyu"}],
+                "background" : "namek",
+                "battle-thumbnail" : "ginyu_force_saga_goku_vs_ginyu",
+                "title" : "Ginyu's Assault",
+                "objectives" : "Defeat Captain Ginyu!"
+            },
+            {
+                "userTeam" : [{"name": "frieza_saga_vegeta"}],
+                "opponentTeam" : [{"name": "jeice"}],
+                "background" : "namek",
+                "battle-thumbnail" : "ginyu_force_saga_vegeta_vs_jeice",
+                "title" : "Ginyu's second hand man",
+                "objectives" : "Defeat Jeice!"
+            },
+            {
+                "userTeam" : [{"name": "frieza_saga_vegeta"}, {"name": "namek_saga_gohan"}, {"name": "namek_saga_krillin"}],
+                "opponentTeam" : [{"name": "ginyu_goku"}],
+                "background" : "namek",
+                "battle-thumbnail" : "ginyu_force_saga_vegeta_gohan_krillin_vs_ginyu_goku",
+                "title" : "Goku or Ginyu?",
+                "objectives" : "Defeat Ginyu!"
+            },
+            {
+                "userTeam" : [{"name": "nail", "health" : 100}],
+                "opponentTeam" : [{"name": "frieza_1", "maxTransformations" : 0}],
+                "background" : "namek",
+                "battle-thumbnail" : "ginyu_force_saga_nail_vs_frieza",
+                "title" : "Nail's sacrifice",
+                "objectives" : "Survive the fight against Frieza!" ,
+                "timer": 3600
+            }
+        ],
+        "Frieza Saga" : [
+            {
+                "userTeam" : [{"name": "frieza_saga_vegeta"}, {"name": "namek_saga_gohan", "health" : 200}, {"name": "namek_saga_krillin", "health" : 200}],
+                "opponentTeam" : [{"name": "frieza_1", "maxTransformations" : 0}],
+                "background" : "namek",
+                "battle-thumbnail" : "frieza_saga_vegeta_vs_frieza_1",
+                "title" : "The Wrath of Frieza",
+                "objectives" : "Defeat Frieza!"
+            },
+            {
+                "userTeam" : [{"name": "frieza_saga_vegeta", "health" : 200}, {"name": "namek_saga_gohan", "health" : 150}, {"name": "namek_saga_krillin", "health" : 150}],
+                "opponentTeam" : [{"name": "frieza_1", "maxTransformations" : 1}],
+                "background" : "namek",
+                "battle-thumbnail" : "frieza_saga_vegeta_vs_frieza_2",
+                "title" : "Fighting power 1 million?!",
+                "objectives" : "Survive the fight against Frieza!",
+                "timer" : 3600
+            },
+            {
+                "userTeam" : [{"name": "frieza_saga_piccolo_with_weights"}],
+                "opponentTeam" : [{"name": "frieza_2", "maxTransformations" : 0}],
+                "background" : "namek",
+                "battle-thumbnail" : "frieza_saga_piccolo_vs_frieza_2",
+                "title" : "Piccolo the Super Namek",
+                "objectives" : "Defeat Frieza!"
+            },
+            {
+                "userTeam" : [
+                    {"name": "frieza_saga_piccolo_without_weights", "health" : 150},
+                    {"name": "frieza_saga_vegeta", "health" : 150},
+                    {"name": "namek_saga_krillin", "health" : 150},
+                    {"name": "namek_saga_gohan", "health" : 150}
+                ],
+                "opponentTeam" : [{"name": "frieza_2", "maxTransformations" : 1}],
+                "background" : "namek",
+                "battle-thumbnail" : "frieza_saga_piccolo_vs_frieza_3",
+                "title" : "Frieza's Third Form",
+                "objectives" : "Survive the fight against Frieza!",
+                "timer" : 3600
+            },
+            {
+                "userTeam" : [{"name": "frieza_saga_vegeta"}],
+                "opponentTeam" : [{"name": "frieza_3", "maxTransformations" : 1}],
+                "background" : "namek",
+                "battle-thumbnail" : "frieza_saga_vegeta_vs_frieza_4",
+                "title" : "The End of Vegeta",
+                "objectives" : "Survive the fight against Frieza!",
+                "timer" : 3600
+            },
+            {
+                "userTeam" : [{"name": "namek_saga_goku", "maxTransformations" : 2, "health" : 400}],
+                "opponentTeam" : [{"name": "frieza_4", "maxTransformations" : 0}],
+                "background" : "namek",
+                "battle-thumbnail" : "frieza_saga_goku_vs_frieza_4",
+                "title" : "The Ultimate Battle",
+                "objectives" : "Defeat Frieza!"
+            },
+            {
+                "userTeam" : [
+                    {"name": "frieza_saga_piccolo_without_weights", "health" : 200},
+                    {"name": "namek_saga_gohan", "health" : 200},
+                    {"name": "namek_saga_krillin", "health" : 200}
+                ],
+                "opponentTeam" : [{"name": "frieza_4", "maxTransformations" : 0}],
+                "background" : "namek",
+                "battle-thumbnail" : "frieza_saga_piccolo_gohan_krillin_vs_frieza",
+                "title" : "Trump Card",
+                "objectives" : "Survive the fight against Frieza!",
+                "timer" : 3600
+            },
+            {
+                "userTeam" : [{"name": "namek_saga_ssj_goku"}],
+                "opponentTeam" : [{"name": "frieza_4", "maxTransformations" : 0}],
+                "background" : "namek",
+                "battle-thumbnail" : "frieza_saga_ssj_goku_vs_frieza_4",
+                "title" : "The Legendary Super Saiyan",
+                "objectives" : "Defeat Frieza!"
+            },
+            {
+                "userTeam" : [{"name": "namek_saga_ssj_goku"}],
+                "opponentTeam" : [{"name": "frieza_4", "maxTransformations" : 1}],
+                "background" : "exploding_namek",
+                "battle-thumbnail" : "frieza_saga_ssj_goku_vs_frieza_5",
+                "title" : "Namek's Explosion",
+                "objectives" : "Defeat Frieza!"
+            }
+        ],
+        "Trunks Saga" : [
+            {
+                "userTeam" : [{"name": "android_saga_future_trunks", "maxTransformations" : 1}],
+                "opponentTeam" : [{"name": "mecha_frieza"}],
+                "background" : "friezas_ship",
+                "battle-thumbnail" : "trunks_saga_trunks_vs_frieza",
+                "title" : "Another Super Saiyan?",
+                "objectives" : "Defeat Frieza!"
+            },
+            {
+                "userTeam" : [{"name": "android_saga_ssj_future_trunks"}],
+                "opponentTeam" : [{"name": "king_cold"}],
+                "background" : "friezas_ship",
+                "battle-thumbnail" : "trunks_saga_trunks_vs_king_cold",
+                "title" : "Frieza's Father",
+                "objectives" : "Defeat King Cold!"
+            }
+        ],
+        "Androids Saga" : [
+            {
+                "userTeam" : [{"name": "android_saga_yamcha", "health" : 200}],
+                "opponentTeam" : [{"name": "dr_gero"}],
+                "background" : "city",
+                "battle-thumbnail" : "android_saga_yamcha_vs_gero",
+                "title" : "The androids appear",
+                "objectives" : "Survive the fight against Dr Gero!",
+                "timer" : 3600
+            },
+            {
+                "userTeam" : [{"name": "android_saga_goku"}],
+                "opponentTeam" : [{"name": "android_19"}],
+                "background" : "wastelands",
+                "battle-thumbnail" : "android_saga_goku_vs_android_19",
+                "title" : "The second android",
+                "objectives" : "Defeat Android 19!"
+            },
+            {
+                "userTeam" : [{"name": "android_saga_vegeta"}],
+                "opponentTeam" : [{"name": "android_19"}],
+                "background" : "wastelands",
+                "battle-thumbnail" : "android_saga_vegeta_vs_android_19",
+                "title" : "Vegeta Returns",
+                "objectives" : "Defeat Android 19!"
+            },
+            {
+                "userTeam" : [{"name": "frieza_saga_piccolo_with_weights"}, {"name": "android_saga_krillin"}],
+                "opponentTeam" : [{"name": "dr_gero"}],
+                "background" : "wastelands",
+                "battle-thumbnail" : "android_saga_piccolo_vs_dr_gero",
+                "title" : "Give Chase",
+                "objectives" : "Defeat Dr. Gero!"
+            },
+            {
+                "userTeam" : [{"name": "android_saga_ssj_vegeta", "health" : 300}],
+                "opponentTeam" : [{"name": "android_18"}],
+                "background" : "cliff_side_road",
+                "battle-thumbnail" : "android_saga_vegeta_vs_android_18",
+                "title" : "Deadly Beauty",
+                "objectives" : "Survive the fight against Android 18!",
+                "timer" : 3600
+            },
+            {
+                "userTeam" : [
+                    {"name": "android_saga_ssj_vegeta", "health" : 300},
+                    {"name": "android_saga_ssj_future_trunks", "health" : 300},
+                    {"name": "frieza_saga_piccolo_without_weights", "health" : 300},
+                    {"name": "android_saga_tien", "health" : 200},
+                    {"name": "android_saga_krillin", "health" : 200}
+                ],
+                "opponentTeam" : [{"name": "android_17"}, {"name": "android_18"}],
+                "background" : "cliff_side_road",
+                "battle-thumbnail" : "android_saga_z_fighters_vs_androids",
+                "title" : "No match for the androids",
+                "objectives" : "Survive the fight against Android 17 and Android 18!",
+                "timer" : 3600
+            }
+        ],
+        "Cell Saga" : [
+            {
+                "userTeam" : [{"name": "cell_saga_piccolo_with_weights"}],
+                "opponentTeam" : [{"name": "android_saga_imperfect_cell", "maxTransformations" : 0}],
+                "background" : "city",
+                "battle-thumbnail" : "cell_saga_piccolo_vs_cell",
+                "title" : "The Reunion",
+                "objectives" : "Defeat Imperfect Cell!"
+            },
+            {
+                "userTeam" : [{"name": "cell_saga_piccolo_with_weights"}],
+                "opponentTeam" : [{"name": "android_17"}],
+                "background" : "wastelands",
+                "battle-thumbnail" : "cell_saga_piccolo_vs_android_17",
+                "title" : "17's Equal",
+                "objectives" : "Defeat Android 17!"
+            },
+            {
+                "userTeam" : [
+                    {"name": "cell_saga_piccolo_without_weights", "health" : 250},
+                    {"name": "android_17", "health" : 250}
+                ],
+                "opponentTeam" : [{"name": "cell_saga_imperfect_cell", "maxTransformations" : 0}],
+                "background" : "wastelands",
+                "battle-thumbnail" : "cell_saga_piccolo_android_17_vs_cell",
+                "title" : "He's here",
+                "objectives" : "Survive the fight against Imperfect Cell!",
+                "timer" : 3600
+            },
+            {
+                "userTeam" : [{"name": "android_16"}],
+                "opponentTeam" : [{"name": "cell_saga_imperfect_cell", "maxTransformations" : 0}],
+                "background" : "wastelands",
+                "battle-thumbnail" : "cell_saga_android_16_vs_cell",
+                "title" : "Silent Warrior",
+                "objectives" : "Defeat Imperfect Cell!"
+            },
+            {
+                "userTeam" : [{"name": "cell_saga_future_trunks", "maxTransformations" : 2}],
+                "opponentTeam" : [{"name": "cell_saga_vegeta", "maxTransformations" : 2}],
+                "background" : "hyperbolic_time_chamber",
+                "battle-thumbnail" : "cell_saga_trunks_vs_vegeta",
+                "title" : "Hyperbolic Time Chamber",
+                "objectives" : "Defeat Vegeta!"
+            },
+            {
+                "userTeam" : [{"name": "android_saga_tien"}],
+                "opponentTeam" : [{"name": "cell_saga_semi_perfect_cell", "maxTransformations" : 0}],
+                "background" : "wastelands",
+                "battle-thumbnail" : "cell_saga_tien_vs_cell",
+                "title" : "Sacrifice",
+                "objectives" : "Survive the fight against Semi Perfect Cell!",
+                "timer" : 3600
+            },
+            {
+                "userTeam" : [{"name": "cell_saga_ssj_vegeta", "maxTransformations" : 1}],
+                "opponentTeam" : [{"name": "cell_saga_semi_perfect_cell", "maxTransformations" : 0, "health" : 300}],
+                "background" : "wastelands",
+                "battle-thumbnail" : "cell_saga_vegeta_vs_cell",
+                "title" : "Super Vegeta",
+                "objectives" : "Defeat Semi Perfect Cell"
+            },
+            {
+                "userTeam" : [
+                    {"name": "android_18", "health" : 250},
+                    {"name": "android_saga_krillin", "health" : 200},
+                    {"name": "android_16", "health" : 100}
+                ],
+                "opponentTeam" : [{"name": "cell_saga_semi_perfect_cell", "maxTransformations" : 0}],
+                "background" : "wastelands",
+                "battle-thumbnail" : "cell_saga_krillin_android_16_android_18_vs_cell",
+                "title" : "The Last Defense",
+                "objectives" : "Survive the fight against Semi Perfect Cell",
+                "timer" : 1800
+            },
+            {
+                "userTeam" : [{"name": "cell_saga_assj_vegeta", "health" : 250}],
+                "opponentTeam" : [{"name": "cell_saga_perfect_cell", "maxTransformations" : 0}],
+                "background" : "wastelands",
+                "battle-thumbnail" : "cell_saga_vegeta_vs_perfect_cell",
+                "title" : "Cell is Complete",
+                "objectives" : "Survive the fight against Perfect Cell",
+                "timer" : 3600
+            },
+            {
+                "userTeam" : [{"name": "cell_saga_assj_future_trunks", "health" : 250, "maxTransformations" : 1}],
+                "opponentTeam" : [{"name": "cell_saga_perfect_cell", "maxTransformations" : 0}],
+                "background" : "wastelands",
+                "battle-thumbnail" : "cell_saga_trunks_vs_perfect_cell",
+                "title" : "Trunks Ascends",
+                "objectives" : "Survive the fight against Perfect Cell",
+                "timer" : 3600
+            },
+            {
+                "userTeam" : [{"name": "cell_saga_teen_gohan", "maxTransformations" : 1}],
+                "opponentTeam" : [{"name": "cell_saga_goku", "maxTransformations" : 1}],
+                "background" : "hyperbolic_time_chamber",
+                "battle-thumbnail" : "cell_saga_goku_vs_gohan",
+                "title" : "Beyond the Super Saiyan",
+                "objectives" : "Defeat Goku!"
+            }
+        ],
+        "Cell Games Saga" : [
+            {
+                "userTeam" : [{"name": "cell_saga_fpssj_goku"}],
+                "opponentTeam" : [{"name": "cell_saga_perfect_cell", "maxTransformations" : 0}],
+                "background" : "cell_games",
+                "battle-thumbnail" : "cell_games_saga_goku_vs_cell",
+                "title" : "Goku vs Cell",
+                "objectives" : "Defeat Perfect Cell!"
             }
         ]
     }

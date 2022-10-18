@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import "./StoryModeMenu.scss";
 import storyModeJson from "./storyMode.json";
 // @ts-ignore
@@ -14,7 +14,7 @@ import ObjectivesBoard from "./ObjectivesBoard.tsx";
 const storyModeObj = storyModeJson["storyMode"];
 
 interface StoryModeMenuProps {
-    startBattle: (userTeam, opponentTeam, background, currentMenu, setShowNextButton, timer) => void;
+    startBattle: (userTeam, opponentTeam, background, currentMenu, setShowNextButton, timer, playerIndex) => void;
     runAnimation: any;
     setCurrentMenu: React.Dispatch<React.SetStateAction<string>>;
     visible: boolean;
@@ -32,8 +32,11 @@ const padList = (lst) => {
 
 export const StoryModeMenu: React.FC<StoryModeMenuProps> = ({ startBattle, runAnimation, setCurrentMenu, visible, setShowNextButton }) => {
 
-    const currentSaga = "Saiyan Saga";
+    const sagas = Object.keys(storyModeObj);
+    const [currentSagaIndex, setCurrentSagaIndex] = useState(0);
+    const currentSaga = sagas[currentSagaIndex];
     const [currentSagaBattle, setCurrentSagaBattle] = useState(0);
+    const [playerIndex, setPlayerIndex] = useState(0);
     
     const data = storyModeObj[currentSaga][currentSagaBattle];
     const userTeam = padList(data.userTeam);
@@ -44,9 +47,19 @@ export const StoryModeMenu: React.FC<StoryModeMenuProps> = ({ startBattle, runAn
     const objectives = data["objectives"] ? data["objectives"] : "";
     const timer = data["timer"] ? data["timer"] : -1;
 
+    useEffect(() => {
+        setPlayerIndex(0);
+    }, [currentSagaBattle]);
+
     const startFight = () => {
         setCurrentMenu("");
-        startBattle(userTeam, opponentTeam, background, runAnimation, setShowNextButton, timer);
+        startBattle(userTeam, opponentTeam, background, runAnimation, setShowNextButton, timer, playerIndex);
+    }
+    const handleClickCharacterSlot = (index) => {
+        setPlayerIndex(index);
+    }
+    const incrementCurrentSaga = () => {
+        setCurrentSagaIndex(currentSagaIndex + 1);
     }
 
     return (visible ?
@@ -58,9 +71,11 @@ export const StoryModeMenu: React.FC<StoryModeMenuProps> = ({ startBattle, runAn
                         <div className="position-relative">
                             <div className="header">
                                 <div className="row">
-                                    <HeaderArrow large={true} left={true}/>
+                                    <HeaderArrow large={true} left={true} onClick={() => {
+                                        setCurrentSagaIndex(currentSagaIndex - 1);
+                                    }}/>
                                     <div className="sagaBox">{currentSaga}</div>
-                                    <HeaderArrow large={true} left={false}/>
+                                    <HeaderArrow large={true} left={false} onClick={incrementCurrentSaga}/>
                                 </div>
                                 <div className="row">
                                     <HeaderArrow large={false} left={true} onClick={() => {
@@ -68,12 +83,20 @@ export const StoryModeMenu: React.FC<StoryModeMenuProps> = ({ startBattle, runAn
                                     }}/>
                                     <div className="currentBattle">{title}</div>
                                     <HeaderArrow large={false} left={false} onClick={() => {
-                                        setCurrentSagaBattle(currentSagaBattle+1);
+                                        const nextSagaBattle = currentSagaBattle+1;
+                                        if (nextSagaBattle === storyModeObj[currentSaga].length) {
+                                            incrementCurrentSaga();
+                                            setCurrentSagaBattle(0);
+                                            return;
+                                        }
+                                        setCurrentSagaBattle(nextSagaBattle);
                                     }}/>
                                 </div>
                             </div>
                             <ObjectivesBoard objectives={objectives}/>
-                            <div className="characterDisplays"><CharacterDisplays userTeam={userTeam} opponentTeam={opponentTeam}/></div>
+                            <div className="characterDisplays">
+                                <CharacterDisplays userTeam={userTeam} opponentTeam={opponentTeam}/>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -85,7 +108,7 @@ export const StoryModeMenu: React.FC<StoryModeMenuProps> = ({ startBattle, runAn
                 <div className="bottom-container">
                     <div className="all-character-slots">
                         <div className="character-slots">
-                            {userTeam.map((user) => {
+                            {userTeam.map((user, index) => {
                                 const userName = user.name;
                                 if (userName === "") {
                                     return (
@@ -95,8 +118,10 @@ export const StoryModeMenu: React.FC<StoryModeMenuProps> = ({ startBattle, runAn
                                 }
                                 const characterProfilePicPath = getProfilePicPath(statsJson[userName]["image"]);
                                 return (
-                                    <div className="character-slot" key={Math.random()*100}>
+                                    <div className="character-slot" key={Math.random()*100} onClick={() => handleClickCharacterSlot(index)}>
                                         <img src={characterProfilePicPath} alt="profile-pic"/>
+                                        <div className="glow-on-hover cursor-pointer"/>
+                                        {index === playerIndex ? <div className="selected-slot cursor-pointer"/> : null}
                                     </div>
                                 );
                             })}
