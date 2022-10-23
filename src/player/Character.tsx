@@ -17,7 +17,7 @@ import { KiBlast } from "../KiBlast.tsx";
 // @ts-ignore
 import { KiWave } from "../KiWave.tsx";
 // @ts-ignore
-import { calculatePunchDamage, calcBaseSpeed } from "../Utils.tsx";
+import { calculatePunchDamage, calcBaseSpeed, getDistance } from "../Utils.tsx";
 // @ts-ignore
 import { DeathBeam } from "../DeathBeam.tsx";
 // @ts-ignore
@@ -27,13 +27,19 @@ import statsJson from "./stats.json";
 import { SpecialBeamCannon } from "../SpecialBeamCannon.tsx";
 // @ts-ignore
 import { SelfExplosion } from "../SelfExplosion.tsx";
+// @ts-ignore
+import { Nexus } from "../components/ProtectTheNexusMenu/Nexus.tsx";
+// @ts-ignore
+import { TriBeam } from "../waves/TriBeam.tsx";
+// @ts-ignore
+import { Timer } from "../Timer.tsx";
 
 export enum Direction {
     left,
     right
 }
 
-enum State {
+export enum State {
     standing,
     moving,
     attack1,
@@ -72,6 +78,9 @@ interface SpecialMoves {
     selfExplosion: boolean;
     absorbEnergy: boolean;
     infiniteEnergy: boolean;
+    triBeam: boolean;
+    healer: boolean;
+    cantFireEnergy: boolean;
 }
 const emptySpecialMoves: SpecialMoves = {
     deathBeam: false,
@@ -80,7 +89,10 @@ const emptySpecialMoves: SpecialMoves = {
     specialBeamCannon: false,
     selfExplosion: false,
     absorbEnergy: false,
-    infiniteEnergy: false
+    infiniteEnergy: false,
+    triBeam: false,
+    healer: false,
+    cantFireEnergy: false,
 }
 
 const stats = statsJson;
@@ -115,6 +127,7 @@ export class Character {
     protected specialMoves: SpecialMoves;
 
     maxEnergyLimit = 200;
+    healerTimer = new Timer(20);
 
     constructor(x: number, y: number, width: number, height: number, sounds: Sounds, team: Team, id: string, health: number, maxTransformations = 1000) {
         const characterStats = stats[id];
@@ -246,6 +259,14 @@ export class Character {
                 this.state = State.charging;
                 this.addEnergy(1);
                 isCharging = true;
+                // specialMoves: healer
+                if (this.specialMoves.healer) {
+                    for (const character of objects.getCharacters()) {
+                        if (character !== this && character.getTeam() === this.getTeam() && getDistance(character.getCenter(), this.getCenter()) < 60) {
+                            this.healerTimer.update(() => character.addHealth(10));
+                        }
+                    }
+                }
             }
         }
         // If firing ki blast, keep firing ki blast
@@ -318,6 +339,12 @@ export class Character {
                 this.sounds.playAttackSound();
             }
         }
+        const nexuses: Nexus[] = objects.getNexuses();
+        for (const nexus of nexuses) {
+            if (nexus !== this && nexus.getTeam() !== this.getTeam() && intersect(nexus.getDimensions(), this.getDimensions())) {
+                nexus.takeDamage(this);
+            }
+        }
     }
     #handleMovement(actions: actions, objects: Objects) {
         let isMoving = false;
@@ -383,9 +410,14 @@ export class Character {
             if (this.kiBlastDamage > 198 && this.specialMoves.bigBangAttack) {
                 new BigBangAttack(objects, kiBlastX, kiBlastY, this.direction, this, this.kiBlastDamage, this.stats.specialAttack);
             }
+            // Special Beam Cannon
             else if (this.kiBlastDamage > 198 && this.specialMoves.specialBeamCannon) {
                 new SpecialBeamCannon(objects, kiBlastX, kiBlastY, this.direction, this, this.kiBlastDamage, this.stats.specialAttack);
                 this.sounds.playSpecialBeamCannon();
+            }
+            else if (this.kiBlastDamage > 198 && this.specialMoves.triBeam) {
+                new TriBeam(objects, kiBlastX, kiBlastY, this.direction, this, this.kiBlastDamage, this.stats.specialAttack);
+                this.sounds.playTriBeam();
             }
             else {
                 new KiWave(objects, kiBlastX, kiBlastY, this.direction, this, this.kiBlastDamage, this.stats.specialAttack);
@@ -424,6 +456,14 @@ export class Character {
             // Remove corpse from screen
             this.x = -1000;
             this.y = -1000;
+        }
+    }
+    addHealth(health: number) {
+        if (this.stats.health > 0) {
+            this.stats.health += health;
+            if (this.stats.health > this.maxHealth) {
+                this.stats.health = this.maxHealth;
+            }
         }
     }
     getDimensions() {

@@ -1,4 +1,7 @@
-Add tri beam push back enemy
+Add cant fire energy special ability
+(DONE) Add dende healer ability
+(DONE) Add nexus heals teammates
+(DONE) Add tri beam push back enemy
 (DONE) Add ability to have infinite energy
 (DONE) Add ability to absorb energy
 Add sounds to story mode menu

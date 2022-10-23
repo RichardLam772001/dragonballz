@@ -12,10 +12,8 @@ export const MainMenu: React.FC<MainMenuProps> = ({ visible, setCurrentMenu }) =
             <img src="./menus/mainMenu.gif" width={"100%"} height={"100%"} alt={"blah blah blah"}/>
             <div className="buttonContainer">
                 <button className="button" onClick={() => setCurrentMenu("storyModeMenu")}> Story Mode </button>
+                {/* <button className="button" onClick={() => setCurrentMenu("protectTheNexusMenu")}> Protect the Nexus </button> */}
             </div>
-            {
-                // The wall paper is temporary, eventually make an animated npc/character action sequence using the sprite models
-            }
         </div>
     : null);
 }

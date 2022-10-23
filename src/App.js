@@ -12,6 +12,7 @@ import { MainMenu } from "./components/MainMenu.tsx";
 import { StoryModeMenu } from "./components/StoryModeMenu/StoryModeMenu.tsx";
 import React, { useEffect } from 'react';
 import { NextButton } from './components/NextButton.tsx';
+import { ProtectTheNexusMenu } from './components/ProtectTheNexusMenu/ProtectTheNexusMenu.tsx';
 
 function App() {
 
@@ -34,6 +35,10 @@ function App() {
         setCurrentMenu={setCurrentMenu}
         runAnimation={runAnimation}
         setShowNextButton={setShowNextButton}
+      />
+      <ProtectTheNexusMenu 
+        visible={currentMenu === "protectTheNexusMenu"}
+        setCurrentMenu={setCurrentMenu}
       />
       <div className="canvas-container">
         <canvas id="canvas" width={canvasWidth} height={canvasHeight}/>
@@ -84,7 +89,7 @@ const startBattle = (userTeam, opponentTeam, background, runAnimation, setShowNe
     }
 
     player.update(controls.getActions(), objects);
-    camera.update(player, backgroundNamek);
+    camera.update(player, objects.getBackground());
 
     if (timer > 0) {
       timer--;
@@ -117,13 +122,13 @@ const startBattle = (userTeam, opponentTeam, background, runAnimation, setShowNe
   // Initialize Players/Objects
   const DEFAULT_HEALTH = 500;
 
-  const backgroundNamek = new Background(0, 0, background);
+  const backgroundObj = new Background(0, 0, background);
 
   const playerObj = userTeam[playerIndex];
   const playerHealth = playerObj.health ? playerObj.health : DEFAULT_HEALTH;
   const player = new Character(100, 500, 54, 54, soundsHandler.getInstance(), Team.One, playerObj.name, playerHealth, playerObj.maxTransformations);
 
-  const objects = new Objects(backgroundNamek, player);
+  const objects = new Objects(backgroundObj, player);
   const npcs = [];
   for (let i=0; i < userTeam.length; i++) {
     if (i === playerIndex) {
@@ -132,7 +137,7 @@ const startBattle = (userTeam, opponentTeam, background, runAnimation, setShowNe
     const obj = userTeam[i].name;
     const health = userTeam[i].health ? userTeam[i].health : DEFAULT_HEALTH;
     if (obj !== "") {
-      npcs.push(new NPC(100, 500, Team.One, obj, objects, health, userTeam[i].maxTransformations));
+      npcs.push(new NPC(100, 80*i, Team.One, obj, objects, health, userTeam[i].maxTransformations));
     }
   }
 
@@ -140,7 +145,7 @@ const startBattle = (userTeam, opponentTeam, background, runAnimation, setShowNe
     const obj = opponentTeam[i].name;
     const health = opponentTeam[i].health ? opponentTeam[i].health : DEFAULT_HEALTH;
     if (obj !== "") {
-      npcs.push(new NPC(1400, 500, Team.Two, obj, objects, health, opponentTeam[i].maxTransformations));
+      npcs.push(new NPC(backgroundObj.getDimensions()[2] - 100, 500, Team.Two, obj, objects, health, opponentTeam[i].maxTransformations));
     }
   }
 

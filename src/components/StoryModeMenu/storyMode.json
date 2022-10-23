@@ -410,7 +410,7 @@
                 "objectives" : "Defeat Vegeta!"
             },
             {
-                "userTeam" : [{"name": "android_saga_tien"}],
+                "userTeam" : [{"name": "cell_saga_tien"}],
                 "opponentTeam" : [{"name": "cell_saga_semi_perfect_cell", "maxTransformations" : 0}],
                 "background" : "wastelands",
                 "battle-thumbnail" : "cell_saga_tien_vs_cell",
@@ -473,6 +473,70 @@
                 "background" : "cell_games",
                 "battle-thumbnail" : "cell_games_saga_goku_vs_cell",
                 "title" : "Goku vs Cell",
+                "objectives" : "Defeat Perfect Cell!"
+            },
+            {
+                "userTeam" : [{"name": "cell_saga_fpssj_teen_gohan", "maxTransformations" : 0}],
+                "opponentTeam" : [{"name": "cell_saga_perfect_cell", "maxTransformations" : 0}],
+                "background" : "cell_games",
+                "battle-thumbnail" : "cell_games_saga_gohan_vs_cell_1",
+                "title" : "Faith in a Boy",
+                "objectives" : "Defeat Perfect Cell!"
+            },
+            {
+                "userTeam" : [
+                    {"name": "cell_saga_fpssj_goku", "health": 300, "maxTransformations" : 0},
+                    {"name": "cell_saga_assj_vegeta", "health": 500, "maxTransformations" : 0},
+                    {"name": "cell_saga_assj_future_trunks", "health": 500, "maxTransformations" : 0},
+                    {"name": "cell_saga_piccolo_without_weights", "health": 500, "maxTransformations" : 0},
+                    {"name": "android_saga_tien", "health": 500, "maxTransformations" : 0},
+                    {"name": "android_saga_yamcha", "health": 500, "maxTransformations" : 0},
+                    {"name": "android_saga_krillin", "health": 500, "maxTransformations" : 0}
+                ],
+                "opponentTeam" : [{"name": "cell_jr"}, {"name": "cell_jr"}, {"name": "cell_jr"}, {"name": "cell_jr"}, {"name": "cell_jr"}, {"name": "cell_jr"}, {"name": "cell_jr"}],
+                "background" : "mountains",
+                "battle-thumbnail" : "cell_games_saga_z_fighters_vs_cell_jrs",
+                "title" : "Cell Juniors Attack",
+                "objectives" : "Survive the fight against the Cell Jrs!",
+                "timer" : 3600
+            },
+            {
+                "userTeam" : [{"name": "cell_saga_ssj2_teen_gohan", "maxTransformations" : 0}],
+                "opponentTeam" : [
+                    {"name": "cell_jr", "health" : 60},
+                    {"name": "cell_jr", "health" : 60},
+                    {"name": "cell_jr", "health" : 60},
+                    {"name": "cell_jr", "health" : 60},
+                    {"name": "cell_jr", "health" : 60},
+                    {"name": "cell_jr", "health" : 60},
+                    {"name": "cell_jr", "health" : 60}
+                ],
+                "background" : "mountains",
+                "battle-thumbnail" : "cell_games_saga_gohan_vs_cell_jrs",
+                "title" : "Awakening",
+                "objectives" : "Defeat the Cell Jrs!"
+            },
+            {
+                "userTeam" : [{"name": "cell_saga_ssj2_teen_gohan", "maxTransformations" : 0}],
+                "opponentTeam" : [{"name": "cell_saga_perfect_cell", "maxTransformations" : 0}],
+                "background" : "mountains",
+                "battle-thumbnail" : "cell_games_saga_sssj2_gohan_vs_cell",
+                "title" : "The Unstoppable Gohan",
+                "objectives" : "Defeat Perfect Cell!"
+            },
+            {
+                "userTeam" : [
+                    {"name": "cell_saga_ssj2_teen_gohan", "health": 250, "maxTransformations" : 0},
+                    {"name": "cell_saga_assj_vegeta", "health": 50, "maxTransformations" : 0},
+                    {"name": "cell_saga_piccolo_without_weights", "health": 50, "maxTransformations" : 0},
+                    {"name": "android_saga_tien", "health": 50, "maxTransformations" : 0},
+                    {"name": "android_saga_yamcha", "health": 50, "maxTransformations" : 0},
+                    {"name": "android_saga_krillin", "health": 50, "maxTransformations" : 0}
+                ],
+                "opponentTeam" : [{"name": "cell_saga_super_perfect_cell", "maxTransformations" : 0}],
+                "background" : "mountains",
+                "battle-thumbnail" : "cell_games_saga_ssj2_gohan_vs_super_perfect_cell",
+                "title" : "The Horror Won't End",
                 "objectives" : "Defeat Perfect Cell!"
             }
         ]

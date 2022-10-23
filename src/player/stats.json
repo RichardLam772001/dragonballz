@@ -268,6 +268,17 @@
         "image" : "nail",
         "aura" : "yellow"
     },
+    "dende" : {
+        "attack" : 20,
+        "defense" : 20,
+        "specialAttack" : 20,
+        "speed" : 50,
+        "image" : "dende",
+        "aura" : "yellow",
+        "specialMoves" : {
+            "healer" : true
+        }
+    },
     "frieza_saga_vegeta" : {
         "attack" : 100,
         "defense" : 100,
@@ -466,7 +477,10 @@
         "defense" : 80,
         "specialAttack" : 90,
         "speed" : 80,
-        "image" : "tien"
+        "image" : "tien",
+        "specialMoves" : {
+            "triBeam" : true
+        }
     },
     "dr_gero" : {
         "attack" : 160,
@@ -573,6 +587,16 @@
         },
         "aura" : "white"
     },
+    "cell_saga_tien" : {
+        "attack" : 150,
+        "defense" : 140,
+        "specialAttack" : 150,
+        "speed" : 140,
+        "image" : "tien",
+        "specialMoves" : {
+            "triBeam" : true
+        }
+    },
     "android_saga_imperfect_cell" : {
         "attack" : 325,
         "defense" : 325,
@@ -616,6 +640,19 @@
         "defense" : 550,
         "specialAttack" : 550,
         "speed" : 550,
+        "image" : "perfect_cell",
+        "aura" : "yellow",
+        "specialMoves" : {
+            "specialBeamCannon" : true,
+            "deathBeam" : true
+        },
+        "transform" : "cell_saga_super_perfect_cell"
+    },
+    "cell_saga_super_perfect_cell" : {
+        "attack" : 600,
+        "defense" : 600,
+        "specialAttack" : 600,
+        "speed" : 600,
         "image" : "perfect_cell",
         "aura" : "yellow",
         "specialMoves" : {
@@ -705,17 +742,18 @@
         "speed" : 100,
         "image" : "teen_gohan",
         "aura" : "white",
-        "transform" : "fpssj_teen_gohan"
+        "transform" : "cell_saga_fpssj_teen_gohan"
     },
-    "fpssj_teen_gohan" : {
+    "cell_saga_fpssj_teen_gohan" : {
         "attack" : 500,
         "defense" : 500,
         "specialAttack" : 500,
         "speed" : 500,
         "image" : "fpssj_teen_gohan",
-        "aura" : "yellow"
+        "aura" : "yellow",
+        "transform" : "cell_saga_ssj2_teen_gohan"
     },
-    "ssj2_teen_gohan" : {
+    "cell_saga_ssj2_teen_gohan" : {
         "attack" : 700,
         "defense" : 700,
         "specialAttack" : 700,
@@ -740,6 +778,18 @@
         "image" : "fpssj_goku",
         "aura" : "yellow"
     },
+    "cell_jr" : {
+        "attack" : 475,
+        "defense" : 475,
+        "specialAttack" : 475,
+        "speed" : 475,
+        "specialMoves" : {
+            "deathBeam" : true,
+            "specialBeamCannon" : true
+        },
+        "image" : "cell_jr",
+        "aura" : "yellow"
+    },
 
 
     "majin_buu" : {
@@ -754,18 +804,6 @@
         "width" : 72,
         "height" : 72
     },
-    "cell_jr" : {
-        "attack" : 450,
-        "defense" : 450,
-        "specialAttack" : 450,
-        "speed" : 450,
-        "specialMoves" : {
-            "deathBeam" : true,
-            "specialBeamCannon" : true
-        },
-        "image" : "cell_jr",
-        "aura" : "yellow"
-    },
     "mystic_gohan" : {
         "attack" : 1200,
         "defense" : 1200,
@@ -773,6 +811,18 @@
         "speed" : 1200,
         "image" : "mystic_gohan",
         "aura" : "white"
+    },
+    "ssj_vegito" : {
+        "attack" : 2500,
+        "defense" : 2500,
+        "specialAttack" : 2500,
+        "speed" : 2500,
+        "image" : "ssj_vegito",
+        "aura" : "yellow",
+        "specialMoves" : {
+            "bigBangAttack" : true,
+            "deathBeam" : true
+        }
     },
     "base_goku" : {
         "attack" : 100,

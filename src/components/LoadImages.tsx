@@ -98,6 +98,7 @@ const LoadImages: React.FC = () => {
             <img id="piccolo_with_weights" src="./sprites/characters/piccolo/piccolo_with_weights.png" alt={"sprite"}/>
             <img id="piccolo_without_weights" src="./sprites/characters/piccolo/piccolo_without_weights.png" alt={"sprite"}/>
             <img id="nail" src="./sprites/characters/nail/nail.png" alt={"sprite"}/>
+            <img id="dende" src="./sprites/characters/dende/dende.png" alt={"sprite"}/>
 
             <img id="raditz" src="./sprites/characters/raditz/raditz.png" alt={"sprite"}/>
 
@@ -123,6 +124,8 @@ const LoadImages: React.FC = () => {
             <img id="ssj_vegeta" src="./sprites/characters/vegeta/ssj_vegeta.png" alt={"sprite"}/>
             <img id="assj_vegeta" src="./sprites/characters/vegeta/assj_vegeta.png" alt={"sprite"}/>
 
+            <img id="ssj_vegito" src="./sprites/characters/vegito/ssj_vegito.png" alt={"sprite"}/>
+
             {profilePics.map((profile) =>
                 <img id={profile} src={`./sprites/profile_pics/${profile}.png`} alt={"sprite"} key={Math.random()}/>
             )}
@@ -138,6 +141,8 @@ const LoadImages: React.FC = () => {
             <img id="city" src="./sprites/backgrounds/city.png" alt={"sprite"}/>
             <img id="cliff_side_road" src="./sprites/backgrounds/cliff_side_road.png" alt={"sprite"}/>
             <img id="cell_games" src="./sprites/backgrounds/cell_games.png" alt={"sprite"}/>
+            <img id="mountains" src="./sprites/backgrounds/mountains.png" alt={"sprite"}/>
+            <img id="capsule_corp_city" src="./sprites/backgrounds/capsule_corp_city.png" alt={"sprite"}/>
 
             <img id="small_ki_blast" src="./sprites/ki_blasts/small_ki_blast.png" alt={"sprite"}/>
             <img id="medium_ki_blast" src="./sprites/ki_blasts/medium_ki_blast.png" alt={"sprite"}/>
@@ -184,6 +189,10 @@ const LoadImages: React.FC = () => {
             <img id="super_blue_ki_wave_base" src="./sprites/ki_waves/super_blue_ki_wave_base.png" alt={"sprites"}/>
             <img id="super_blue_ki_wave_body" src="./sprites/ki_waves/super_blue_ki_wave_body.png" alt={"sprites"}/>
             <img id="super_blue_ki_wave_head" src="./sprites/ki_waves/super_blue_ki_wave_head.png" alt={"sprites"}/>
+
+            <img id="super_yellow_ki_wave_base" src="./sprites/ki_waves/super_yellow_ki_wave_base.png" alt={"sprites"}/>
+            <img id="super_yellow_ki_wave_body" src="./sprites/ki_waves/super_yellow_ki_wave_body.png" alt={"sprites"}/>
+            <img id="super_yellow_ki_wave_head" src="./sprites/ki_waves/super_yellow_ki_wave_head.png" alt={"sprites"}/>
 
             <img id="thin_violet_ki_wave_base" src="./sprites/ki_waves/thin_violet_ki_wave_base.png" alt={"sprites"}/>
             <img id="thin_violet_ki_wave_body" src="./sprites/ki_waves/thin_violet_ki_wave_body.png" alt={"sprites"}/>

@@ -95,7 +95,6 @@ export class AI {
         }
         setTimeout(() => {
             this.target = getClosestEnemy(npc, this.objects.getCharacters());
-            console.log(this.target);
         }, 1);
     }
     getActions(): actions {

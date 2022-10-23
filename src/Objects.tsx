@@ -8,6 +8,8 @@ import { KiBlast } from "./KiBlast.tsx";
 import { KiWave } from "./KiWave.tsx";
 // @ts-ignore
 import { Explosions } from "./Explosions.tsx";
+// @ts-ignore
+import { Nexus } from "./components/ProtectTheNexusMenu/Nexus.tsx";
 
 export class Objects {
 
@@ -16,6 +18,8 @@ export class Objects {
     npcs: Character[];
     kiBlasts: (KiBlast | KiWave)[];
     explosions: Explosions[];
+    nexuses: Nexus[];
+    extras: any[];
 
     constructor(background, player) {
         this.background = background;
@@ -23,6 +27,8 @@ export class Objects {
         this.npcs = [];
         this.kiBlasts = [];
         this.explosions = [];
+        this.nexuses = [];
+        this.extras = [];
     }
     addNPC(npc) {
         this.npcs.push(npc);
@@ -61,6 +67,21 @@ export class Objects {
         return this.kiBlasts;
     }
     getAll() {
-        return [this.background, this.player, ...this.npcs, ...this.kiBlasts, ...this.explosions];
+        return [this.background, ...this.extras, ...this.nexuses, this.player, ...this.npcs, ...this.kiBlasts, ...this.explosions];
+    }
+    addExtras(extra) {
+        this.extras.push(extra);
+    }
+    addNexus(nexus: any) {
+        this.nexuses.push(nexus);
+    }
+    getNexuses() {
+        return this.nexuses;
+    }
+    removeNexus(nexus: Nexus) {
+        const nexusIndex = this.nexuses.indexOf(nexus);
+        if (nexusIndex >= 0) {
+            this.nexuses.splice(nexusIndex, 1);
+        }
     }
 }

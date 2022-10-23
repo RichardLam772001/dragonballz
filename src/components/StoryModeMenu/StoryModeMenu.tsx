@@ -51,6 +51,14 @@ export const StoryModeMenu: React.FC<StoryModeMenuProps> = ({ startBattle, runAn
         setPlayerIndex(0);
     }, [currentSagaBattle]);
 
+    const playSound = (sound: string) => {
+        const audio = new Audio(sound);
+        audio.play();
+    }
+    const backToMainMenu = () => {
+        setCurrentMenu("mainMenu");
+    }
+
     const startFight = () => {
         setCurrentMenu("");
         startBattle(userTeam, opponentTeam, background, runAnimation, setShowNextButton, timer, playerIndex);
@@ -58,8 +66,44 @@ export const StoryModeMenu: React.FC<StoryModeMenuProps> = ({ startBattle, runAn
     const handleClickCharacterSlot = (index) => {
         setPlayerIndex(index);
     }
+
+    const decrementCurrentSaga = () => {
+        setCurrentSagaIndex(currentSagaIndex - 1 >= 0 ? currentSagaIndex - 1 : 0);
+        setCurrentSagaBattle(0);
+    }
     const incrementCurrentSaga = () => {
-        setCurrentSagaIndex(currentSagaIndex + 1);
+        const nextCurrentSaga = currentSagaIndex + 1;
+        if (nextCurrentSaga < sagas.length) {
+            setCurrentSagaIndex(nextCurrentSaga);
+        }
+        setCurrentSagaBattle(0);
+    }
+    const decrementCurrentSagaBattle = () => {
+        const previousSagaBattle = currentSagaBattle - 1;
+        if (previousSagaBattle < 0) {
+            decrementCurrentSaga();
+            if (currentSagaIndex-1 >= 0) {
+                const lastIndex = storyModeObj[sagas[currentSagaIndex-1]].length - 1;
+                setCurrentSagaBattle(lastIndex);
+            }
+        }
+        else {
+            setCurrentSagaBattle(previousSagaBattle);
+        }
+        playSound("sounds/click_2.mp3");
+    }
+    const incrementCurrentSagaBattle = () => {
+        const nextSagaBattle = currentSagaBattle+1;
+        if (nextSagaBattle === storyModeObj[currentSaga].length) {
+            if (currentSagaIndex === sagas.length - 1) {
+                return;
+            }
+            incrementCurrentSaga();
+            setCurrentSagaBattle(0);
+            return;
+        }
+        setCurrentSagaBattle(nextSagaBattle);
+        playSound("sounds/click_1.mp3");
     }
 
     return (visible ?
@@ -70,27 +114,16 @@ export const StoryModeMenu: React.FC<StoryModeMenuProps> = ({ startBattle, runAn
                     <div className="empty-container-on-top-of-background">
                         <div className="position-relative">
                             <div className="header">
+                                <div className="backButton" onClick={backToMainMenu}> BACK </div>
                                 <div className="row">
-                                    <HeaderArrow large={true} left={true} onClick={() => {
-                                        setCurrentSagaIndex(currentSagaIndex - 1);
-                                    }}/>
+                                    <HeaderArrow large={true} left={true} onClick={decrementCurrentSaga}/>
                                     <div className="sagaBox">{currentSaga}</div>
                                     <HeaderArrow large={true} left={false} onClick={incrementCurrentSaga}/>
                                 </div>
                                 <div className="row">
-                                    <HeaderArrow large={false} left={true} onClick={() => {
-                                        setCurrentSagaBattle(currentSagaBattle-1 >= 0 ? currentSagaBattle-1 : 0);
-                                    }}/>
+                                    <HeaderArrow large={false} left={true} onClick={decrementCurrentSagaBattle}/>
                                     <div className="currentBattle">{title}</div>
-                                    <HeaderArrow large={false} left={false} onClick={() => {
-                                        const nextSagaBattle = currentSagaBattle+1;
-                                        if (nextSagaBattle === storyModeObj[currentSaga].length) {
-                                            incrementCurrentSaga();
-                                            setCurrentSagaBattle(0);
-                                            return;
-                                        }
-                                        setCurrentSagaBattle(nextSagaBattle);
-                                    }}/>
+                                    <HeaderArrow large={false} left={false} onClick={incrementCurrentSagaBattle}/>
                                 </div>
                             </div>
                             <ObjectivesBoard objectives={objectives}/>

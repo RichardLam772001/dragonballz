@@ -21,6 +21,9 @@ export class Sounds {
     playDeathBeam() {
         this.#playSound("death_beam.wav");
     }
+    playTriBeam() {
+        this.#playSound("tri_beam.wav");
+    }
     #playSound(str) {
         const audio = new Audio(`sounds/${str}`);
         audio.play();

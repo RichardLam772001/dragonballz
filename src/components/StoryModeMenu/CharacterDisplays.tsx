@@ -84,7 +84,7 @@ const getHighestStat = (userTeam, opponentTeam) => {
 
         // Gets transformed version of user
         let totalTransformations = 0;
-        const maxTransformations = user.maxTransformations ? user.maxTransformations : 1000;
+        const maxTransformations = user.maxTransformations !== undefined ? user.maxTransformations : 1000;
         while (userStats["transform"] && totalTransformations < maxTransformations) {
             userStats = statsJson[userStats["transform"]];
             totalTransformations++;
