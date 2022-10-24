@@ -179,8 +179,8 @@ export const StoryModeMenu: React.FC<StoryModeMenuProps> = ({ startBattle, runAn
                         </div>
                     </div>
                     <div className="bottom-labels">
-                        <img src="/menus/user_team.png" alt={""}/>
-                        <img src="/menus/opponent_team.png" alt={""}/>
+                        <img src="./menus/user_team.png" alt={""}/>
+                        <img src="./menus/opponent_team.png" alt={""}/>
                     </div>
                 </div>
             </div>
