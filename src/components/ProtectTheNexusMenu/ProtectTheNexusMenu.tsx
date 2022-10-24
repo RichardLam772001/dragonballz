@@ -175,12 +175,12 @@ const startBattle = (userTeam, opponentTeam, background, runAnimation, setShowNe
         }
     }
 
-    // const nexusOne = new Nexus(0, 250, Team.One, objects);
-    // const nexusTwo = new Nexus(backgroundObj.getDimensions()[2] - 100, 250, Team.Two, objects);
-    // objects.addNexus(nexusOne);
-    // objects.addNexus(nexusTwo);
+    const nexusOne = new Nexus(0, 250, Team.One, objects);
+    const nexusTwo = new Nexus(backgroundObj.getDimensions()[2] - 100, 250, Team.Two, objects);
+    objects.addNexus(nexusOne);
+    objects.addNexus(nexusTwo);
 
-    // const nexusHealthDisplays = new NexusHealthDisplays(nexusOne, nexusTwo);
-    // objects.addExtras(nexusHealthDisplays);
+    const nexusHealthDisplays = new NexusHealthDisplays(nexusOne, nexusTwo);
+    objects.addExtras(nexusHealthDisplays);
     animate();
 }
