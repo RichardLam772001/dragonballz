@@ -80,5 +80,5 @@ export const randomInt = (a: number, b: number) => {
 }
 
 export const getProfilePicPath = (imageName: string) => {
-    return `./sprites/profile_pics/${imageName}_pfp.png`;
+    return `${process.env.PUBLIC_URL}/sprites/profile_pics/${imageName}_pfp.png`;
 }

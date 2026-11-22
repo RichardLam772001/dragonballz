@@ -6,435 +6,583 @@ import { Objects } from "./Objects.tsx";
 import { Character, Direction } from "./player/Character.tsx";
 // @ts-ignore
 import { getDistance, randomInt } from "./Utils.tsx";
+// @ts-ignore
+import { AISettings, resolveAISettings, StrategyWeights } from "./AISettings.tsx";
 
 enum AIState {
-    fireKiBlastsFromDistance,
-    attack,
-    fireKiWavesFromDistance,
-    fireMaxPowerKiWavesFromDistance,
-    rapidFireKiBlasts,
-    selfExplosion,
-    transform
+    melee,
+    kiBlast,
+    kiWave,
+    maxWave,
+    rapidFire,
+    retreat,
+    hesitate
 }
 
-const getClosestEnemy = (self: Character, allCharacters: Character[]) => {
-    let distance = 1_000_000;
-    let target = null;
-    for (let i=0; i < allCharacters.length; i++) {
-        const currentCharacter = allCharacters[i];
-        const currentDistance = getDistance(self.getCenter(), currentCharacter.getCenter());
-        if (currentDistance < distance && self !== currentCharacter && self.team !== currentCharacter.team && currentCharacter.stats.health > 0) {
-            target = currentCharacter;
-            distance = currentDistance;
-        }
-    }
-    return target;
+type Strategy = keyof StrategyWeights;
+
+const STRATEGY_STATES: Record<Strategy, AIState> = {
+    melee: AIState.melee,
+    kiBlast: AIState.kiBlast,
+    kiWave: AIState.kiWave,
+    maxWave: AIState.maxWave,
+    rapidFire: AIState.rapidFire,
+    retreat: AIState.retreat,
+};
+const STRATEGIES = Object.keys(STRATEGY_STATES) as Strategy[];
+const KI_STRATEGIES: Strategy[] = ["kiBlast", "kiWave", "maxWave", "rapidFire"];
+
+// What the AI "sees" of its target. Kept in a buffer so the AI reacts to where
+// the target was reactionFrames ago instead of where it is right now.
+interface Snapshot {
+    center: number[];
+    charging: boolean;
 }
+
+interface Move {
+    up: number;
+    down: number;
+    left: number;
+    right: number;
+    c: number;
+}
+
+interface ProjectileRead {
+    seenAt: number;
+    reaction: number;
+    willDodge: boolean;
+}
+
+const MELEE_RANGE = 30;
+const DANGER_LOOKAHEAD = 45;
+const ALIGN_TOLERANCE = 8;
+const TOO_CLOSE = 100;
+
+const idle = (): actions => ({up: 0, down: 0, left: 0, right: 0, c: 0, x: 0, z: 0});
+const noMove = (): Move => ({up: 0, down: 0, left: 0, right: 0, c: 0});
+const randomFloat = (a: number, b: number) => a + Math.random() * (b - a);
+const jitter = (n: number) => Math.max(1, Math.round(n * randomFloat(0.7, 1.3)));
+const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
 export class AI {
 
-    state: AIState
-    stateTimer: number;
-    targetTimer: number;
-    timer: number;
-    controls: actions;
     objects: Objects;
-    kiBlastToFire: number;
-    target: Character;
     npc: Character;
+    settings: AISettings;
+    target: Character | null = null;
 
-    chaseStates: {
-        delay: number;
-        wasAttacking: boolean;
-    };
-    fleeStates: {
-        delay: number;
-        wasMovingLeft: boolean;
-    }
-    runIfTargetIsChargingKiBlastStates: {
-        state: number;
-        moveUp: number;
-        moveDown: number;
-    }
-    rapidFireStates: {
-        state: number
-    }
-    explosionStates: {
-        state: number
-    }
+    frame = 0;
+    state: AIState = AIState.melee;
+    lastStrategy: Strategy | null = null;
+    stateTimer = 0;
+    retargetTimer = 0;
+    lastHitCount = 0;
 
-    
-    constructor(objects, npc: Character) {
-        this.state = AIState.attack;
-        this.stateTimer = 0;
-        this.targetTimer = 0;
-        this.timer = 0;
-        this.controls = {up: 0, down: 0, left: 0, right: 0, c: 0, x: 0};
+    history: Snapshot[] = [];
+
+    heldMove: Move = noMove();
+    steerTimer = 0;
+
+    punchTimer = 0;
+    nextPunchAt = 0;
+
+    dodgeFrames = 0;
+    dodgeUp = false;
+    projectileReads = new WeakMap<object, ProjectileRead>();
+    chargeRead: ProjectileRead | null = null;
+
+    volley: {desired: number; aimOffset: number; startedAt: number} | null = null;
+    refillTo = 0;
+
+    constructor(objects: Objects, npc: Character, settings?: AISettings) {
         this.objects = objects;
-        this.kiBlastToFire = 0;
         this.npc = npc;
-
-        this.chaseStates = {
-            delay: 0,
-            wasAttacking: false
-        };
-        this.fleeStates = {
-            delay: 0,
-            wasMovingLeft: false
-        }
-        this.rapidFireStates = {
-            state: 0
-        }
-        this.runIfTargetIsChargingKiBlastStates = {
-            state: 0,
-            moveUp: 0,
-            moveDown: 0
-        }
-        this.explosionStates = {
-            state: 0
-        }
-        setTimeout(() => {
-            this.target = getClosestEnemy(npc, this.objects.getCharacters());
-        }, 1);
+        this.settings = settings ?? resolveAISettings();
+        this.nextPunchAt = jitter(this.settings.punchInterval);
     }
+
     getActions(): actions {
+        this.frame++;
+        if (this.npc.stats.health <= 0) {
+            return idle();
+        }
+
+        const wasHit = this.npc.hitCount !== this.lastHitCount;
+        this.lastHitCount = this.npc.hitCount;
+
+        this.updateTarget(wasHit);
         if (this.target === null) {
-            return {up: 0, down: 0, left: 0, right: 0, c: 0, x: 0};
+            return idle();
         }
-        if (this.target !== null && this.target.stats.health <= 0) {
-            // If current target dead, find new target
-            this.target = getClosestEnemy(this.npc, this.objects.getCharacters());
-            if (this.target === null) {
-                return {up: 0, down: 0, left: 0, right: 0, c: 0, x: 0};
-            }
+        this.recordSnapshot();
+        const seen = this.perceive();
+        const distance = getDistance(this.npc.getCenter(), seen.center);
+
+        const dodge = this.dodge();
+        if (dodge) {
+            return dodge;
         }
 
-        // Change target
-        this.handleTarget();
-
-        // Change states
-        this.handleState();
-
-        // Execute current state's actions
-        switch (this.state) {
-            case AIState.attack:
-                return this.attack();
-            case AIState.fireKiBlastsFromDistance:
-                return this.fireKiBlasts(0);
-            case AIState.fireKiWavesFromDistance:
-                return this.fireKiBlasts(100);
-            case AIState.fireMaxPowerKiWavesFromDistance:
-                return this.fireKiBlasts(199);
-            case AIState.rapidFireKiBlasts:
-                return this.rapidfireKiBlasts();
-            case AIState.selfExplosion:
-                return this.selfExplosion();
-            case AIState.transform:
-                return this.transform();
-        }
-    }
-    handleTarget() {
-        if (this.targetTimer <= 0) {
-            this.target = getClosestEnemy(this.npc, this.objects.getCharacters());
-            this.targetTimer = randomInt(1000, 2000);
-        }
-        this.targetTimer--;
-    }
-    handleState() {
         if (this.npc.specialMoves.selfExplosion && this.npc.stats.health < 100) {
-            this.state = AIState.selfExplosion;
-            return;
+            return this.selfExplosion(seen);
         }
-        if (this.npc.canTransform()) {
-            this.state = AIState.transform;
-            return;
+        // Don't stand still charging a transformation with an enemy in your face
+        if (this.npc.canTransform() && (this.npc.stats.energy >= 200 || distance > 80)) {
+            return this.transform();
+        }
+
+        if (wasHit && this.shouldRethinkWhenHit()) {
+            this.stateTimer = 0;
         }
         if (this.stateTimer <= 0) {
-            switch(randomInt(0, 5)) {
-                case 0:
-                case 1:
-                    this.state = AIState.attack;
-                    this.stateTimer = randomInt(100, 250);
-                    return;
-                case 2:
-                    this.state = AIState.fireKiBlastsFromDistance;
-                    this.stateTimer = randomInt(100, 200);
-                    return;
-                case 3:
-                    this.state = AIState.fireKiWavesFromDistance;
-                    this.stateTimer = randomInt(150, 250);
-                    return;
-                case 4:
-                    this.state = AIState.rapidFireKiBlasts;
-                    this.stateTimer = randomInt(150, 250);
-                    return;
-                case 5:
-                    this.state = AIState.fireMaxPowerKiWavesFromDistance;
-                    this.stateTimer = randomInt(150, 250);
-            }
+            this.pickStrategy(seen, distance);
         }
         this.stateTimer--;
-    }
-    attack() {
-        const REACTION_TIME = 20;
 
-        const target = this.target;
-        const targetCenter = target.getCenter();
+        switch (this.state) {
+            case AIState.melee:
+                return this.melee(seen, distance);
+            case AIState.kiBlast:
+                return this.fire(seen, distance, 10, 100);
+            case AIState.kiWave:
+                return this.fire(seen, distance, 101, 190);
+            case AIState.maxWave:
+                return this.fire(seen, distance, 199, 200);
+            case AIState.rapidFire:
+                return this.rapidFire(seen, distance);
+            case AIState.retreat:
+                return this.retreat(seen, distance);
+            case AIState.hesitate:
+                return this.hesitate(distance);
+        }
+        return idle();
+    }
+
+    // ---------- Targeting ----------
+
+    getEnemies(): Character[] {
+        return this.objects.getCharacters().filter((c: Character) =>
+            c !== this.npc && c.getTeam() !== this.npc.getTeam() && c.stats.health > 0
+        );
+    }
+    setTarget(target: Character | null) {
+        if (target !== this.target) {
+            this.target = target;
+            this.history = [];
+        }
+    }
+    updateTarget(wasHit: boolean) {
+        const enemies = this.getEnemies();
+        if (enemies.length === 0) {
+            this.setTarget(null);
+            return;
+        }
+        const attacker = this.npc.lastAttacker;
+        if (wasHit && attacker && attacker !== this.target && enemies.includes(attacker) && Math.random() < this.settings.retaliation) {
+            this.setTarget(attacker);
+            this.retargetTimer = randomInt(180, 360);
+            return;
+        }
+        if (!this.target || this.target.stats.health <= 0 || this.retargetTimer <= 0) {
+            this.setTarget(this.pickTarget(enemies));
+            this.retargetTimer = randomInt(120, 300);
+        }
+        this.retargetTimer--;
+    }
+    pickTarget(enemies: Character[]): Character {
         const npcCenter = this.npc.getCenter();
-
-        if (getDistance(npcCenter, targetCenter) > 20) {
-            // If was attacking, add delay
-            if (this.chaseStates.wasAttacking) {
-                this.chaseStates.delay = randomInt(REACTION_TIME-2, REACTION_TIME+2);
-                this.chaseStates.wasAttacking = false;
+        let best = enemies[0];
+        let bestScore = Infinity;
+        for (const enemy of enemies) {
+            let score = getDistance(npcCenter, enemy.getCenter());
+            if (enemy.stats.health < 150) {
+                score -= 200 * this.settings.focusWeak;
             }
-            if (this.chaseStates.delay > 0) {
-                this.chaseStates.delay--;
-                return this.punching();
+            if (enemy === this.npc.lastAttacker) {
+                score -= 120 * this.settings.retaliation;
             }
-            return this.chasePlayer(this.npc);
+            if (enemy === this.target) {
+                score -= 60;
+            }
+            score += randomFloat(0, 80);
+            if (score < bestScore) {
+                bestScore = score;
+                best = enemy;
+            }
         }
-        this.chaseStates.wasAttacking = true;
-        return this.punching();
+        return best;
     }
-    chasePlayer(npc: Character) {
-        const targetCenter = this.target.getCenter();
-        const npcCenter = npc.getCenter();
 
-        const actions = {up: 0, down: 0, left: 0, right: 0, c: 1, x: 0, z: 0};
-        if (Math.abs(targetCenter[0] - npcCenter[0]) > 10) {
-            if (targetCenter[0] < npcCenter[0]) {
-                actions.left = 1;
-            }
-            else {
-                actions.right = 1;
-            }
+    // ---------- Perception ----------
+
+    recordSnapshot() {
+        this.history.push({
+            center: this.target.getCenter(),
+            charging: this.target.isChargingKiWave(),
+        });
+        while (this.history.length > this.settings.reactionFrames + 1) {
+            this.history.shift();
         }
-        if (Math.abs(targetCenter[1] - npcCenter[1]) > 10) {
-            if (targetCenter[1] < npcCenter[1]) {
-                actions.up = 1;
-            }
-            else {
-                actions.down = 1;
-            }
-        }
-        return actions;
     }
-    runIfTargetIsChargingKiBlast() {
-        let actions: null | actions = null;
-        if (this.target.isChargingKiWave()) {
-            // target right of player
-            if (this.target.x - this.npc.x > 0 && this.target.direction === Direction.right) {
-                return null;
-            }
-            // target left of player
-            if (this.target.x - this.npc.x < 0 && this.target.direction === Direction.left) {
-                return null;
-            }
+    perceive(): Snapshot {
+        return this.history[0];
+    }
 
-            if (this.getDistanceFromTarget() < 100) {
-                actions = this.getAwayFromPlayer();
+    // ---------- Strategy ----------
+
+    pickStrategy(seen: Snapshot, distance: number) {
+        const s = this.settings;
+        this.volley = null;
+        this.refillTo = 0;
+
+        if (Math.random() < s.mistakeChance) {
+            if (Math.random() < 0.5) {
+                this.state = AIState.hesitate;
+                this.stateTimer = randomInt(20, 60);
+                return;
             }
-            else {
-                if (this.runIfTargetIsChargingKiBlastStates.state === 0) {
-                    if (randomInt(0, 1) === 0) {
-                        this.runIfTargetIsChargingKiBlastStates.moveDown = randomInt(50, 100);
-                    }
-                    else {
-                        this.runIfTargetIsChargingKiBlastStates.moveUp = randomInt(50, 100);
-                    }
-                    this.runIfTargetIsChargingKiBlastStates.state = 1;
+            const options = STRATEGIES.filter(k => s.weights[k] > 0);
+            this.applyStrategy(options[randomInt(0, options.length - 1)] ?? "melee");
+            return;
+        }
+
+        const w: StrategyWeights = {...s.weights};
+        const stats = this.npc.stats;
+
+        // Lean into whichever stat is stronger
+        const ratio = clamp(stats.attack / Math.max(1, stats.specialAttack), 0.5, 2);
+        w.melee *= ratio;
+        for (const k of KI_STRATEGIES) {
+            w[k] /= ratio;
+        }
+
+        if (distance < 120) {
+            w.melee *= 1.6;
+            w.kiWave *= 0.6;
+            w.maxWave *= 0.4;
+        }
+        else if (distance > 400) {
+            w.melee *= 0.6;
+            w.kiWave *= 1.3;
+            w.maxWave *= 1.3;
+        }
+        if (stats.energy < 60) {
+            w.maxWave *= 0.5;
+            w.kiWave *= 0.7;
+        }
+
+        const hurt = s.retreatHealth > 0 && stats.health < s.retreatHealth && !this.npc.specialMoves.regeneration;
+        w.retreat = hurt ? w.retreat * 4 + 1 : w.retreat * 0.15;
+
+        if (this.target.stats.health < 120) {
+            w.melee *= 1.3;
+            w.rapidFire *= 1.2;
+        }
+        // Rush someone who is busy charging a blast
+        if (seen.charging && distance < 200) {
+            w.melee *= 1.5;
+        }
+        if (this.npc.specialMoves.cantFireEnergy) {
+            for (const k of KI_STRATEGIES) {
+                w[k] = 0;
+            }
+        }
+        if (this.lastStrategy) {
+            w[this.lastStrategy] *= 0.35;
+        }
+
+        const total = STRATEGIES.reduce((sum, k) => sum + Math.max(0, w[k]), 0);
+        if (total <= 0) {
+            this.applyStrategy("melee");
+            return;
+        }
+        let roll = Math.random() * total;
+        for (const k of STRATEGIES) {
+            roll -= Math.max(0, w[k]);
+            if (roll <= 0) {
+                this.applyStrategy(k);
+                return;
+            }
+        }
+        this.applyStrategy("melee");
+    }
+    applyStrategy(strategy: Strategy) {
+        this.state = STRATEGY_STATES[strategy];
+        this.lastStrategy = strategy;
+        this.stateTimer = randomInt(this.settings.switchMin, this.settings.switchMax);
+    }
+    shouldRethinkWhenHit() {
+        // Getting hit while brawling is expected; getting hit while charging or hesitating is a cue to change plans
+        const chance = this.state === AIState.melee ? this.settings.adaptChance * 0.3 : this.settings.adaptChance;
+        return Math.random() < chance;
+    }
+
+    // ---------- Movement ----------
+
+    // Humans don't re-steer every frame. Hold the last movement decision for a bit.
+    steer(compute: () => Move, interval = this.settings.decisionInterval): Move {
+        if (this.steerTimer <= 0) {
+            this.heldMove = compute();
+            this.steerTimer = jitter(interval);
+        }
+        this.steerTimer--;
+        return {...this.heldMove};
+    }
+    resetSteer() {
+        this.steerTimer = 0;
+    }
+    boost(move: Move): Move {
+        const moving = move.up || move.down || move.left || move.right;
+        move.c = moving && Math.random() < this.settings.chaseBoostChance ? 1 : 0;
+        return move;
+    }
+    towards(point: number[], deadzone: number): Move {
+        const [cx, cy] = this.npc.getCenter();
+        const move = noMove();
+        if (Math.abs(point[0] - cx) > deadzone) {
+            if (point[0] < cx) { move.left = 1; } else { move.right = 1; }
+        }
+        if (Math.abs(point[1] - cy) > deadzone) {
+            if (point[1] < cy) { move.up = 1; } else { move.down = 1; }
+        }
+        return this.boost(move);
+    }
+    awayFrom(point: number[]): Move {
+        const [cx, cy] = this.npc.getCenter();
+        const [bx, by, bw, bh] = this.objects.getBackground().getDimensions();
+        const margin = 60;
+        const move = noMove();
+
+        if (point[0] <= cx) { move.right = 1; } else { move.left = 1; }
+        const cornered = (move.right && cx > bx + bw - margin) || (move.left && cx < bx + margin);
+        if (cornered) {
+            move.left = 0;
+            move.right = 0;
+        }
+        // Break line of fire vertically when close or pinned against a wall
+        if (cornered || Math.abs(point[1] - cy) < 150) {
+            let goDown = point[1] <= cy;
+            if (goDown && cy > by + bh - margin) {
+                goDown = false;
+            }
+            else if (!goDown && cy < by + margin) {
+                goDown = true;
+            }
+            if (goDown) { move.down = 1; } else { move.up = 1; }
+        }
+        return this.boost(move);
+    }
+    withMove(move: Move, extra: Partial<actions> = {}): actions {
+        return {...idle(), ...move, ...extra};
+    }
+    faceTarget(seen: Snapshot) {
+        this.npc.setDirection(seen.center[0] > this.npc.getCenter()[0] ? Direction.right : Direction.left);
+    }
+
+    // ---------- Actions ----------
+
+    charge(): actions {
+        return {...idle(), c: 1};
+    }
+    punch(): actions {
+        // Hold x, release for one frame every punchInterval (with jitter) to throw the next punch
+        this.punchTimer++;
+        if (this.punchTimer >= this.nextPunchAt) {
+            this.punchTimer = 0;
+            this.nextPunchAt = jitter(this.settings.punchInterval);
+            return idle();
+        }
+        return {...idle(), x: 1};
+    }
+    melee(seen: Snapshot, distance: number): actions {
+        if (distance > MELEE_RANGE) {
+            return this.withMove(this.steer(() => this.towards(seen.center, 8)));
+        }
+        return this.punch();
+    }
+    fire(seen: Snapshot, distance: number, minPower: number, maxPower: number): actions {
+        const s = this.settings;
+        const npc = this.npc;
+        if (!this.volley) {
+            this.volley = {desired: randomFloat(minPower, maxPower), aimOffset: randomFloat(-s.aimError, s.aimError), startedAt: -1};
+        }
+        if (npc.kiBlastDamage === 0) {
+            if (distance < TOO_CLOSE) {
+                return this.withMove(this.steer(() => this.awayFrom(seen.center)));
+            }
+            if (npc.stats.energy < this.volley.desired) {
+                // Back off before charging if the target is getting close
+                if (distance < s.keepDistance * 0.6) {
+                    return this.withMove(this.steer(() => this.awayFrom(seen.center)));
                 }
-            }
-        }
-
-        if (this.runIfTargetIsChargingKiBlastStates.moveDown > 0) {
-            actions = {up: 0, down: 1, left: 0, right: 0, c: 1, x: 0, z: 0}
-            this.runIfTargetIsChargingKiBlastStates.moveDown--;
-        }
-        else if (this.runIfTargetIsChargingKiBlastStates.moveUp > 0) {
-            actions = {up: 1, down: 0, left: 0, right: 0, c: 1, x: 0, z: 0}            
-            this.runIfTargetIsChargingKiBlastStates.moveUp--;
-        }
-        else {
-            this.runIfTargetIsChargingKiBlastStates.state = 0;
-        }
-        return actions;
-    }
-    getAwayFromPlayer() {
-        const targetCenter = this.target.getCenter();
-        const npcCenter = this.npc.getCenter();
-
-        const actions = {up: 0, down: 0, left: 0, right: 0, c: 1, x: 0, z: 0};
-        // X
-        // Player left of npc
-        if (targetCenter[0] < npcCenter[0]) {
-            actions.right = 1;
-        }
-        else {
-            actions.left = 1;
-        }
-
-        const backgroundDimensions = this.objects.getBackground().getDimensions();
-        if (Math.abs(npcCenter[0] - backgroundDimensions[0]) < 30) {
-            actions.left = 0;
-            actions.right = 1;
-        }
-        if (Math.abs(npcCenter[0] - backgroundDimensions[0] + backgroundDimensions[2]) < 30) {
-            actions.right = 0;
-            actions.left = 1;
-        }
-        return actions;
-    }
-    punching() {
-        // 5 punches per second
-        const actions = {up: 0, down: 0, left: 0, right: 0, c: 0, x: 1, z: 0};
-        this.timer += 1;
-        if (this.timer < 20) {
-            return actions;
-        }
-        actions.x = 0;
-        this.timer = 0;
-        return actions;
-    }
-    charge() {
-        return {up: 0, down: 0, left: 0, right: 0, c: 1, x: 0, z: 0};
-    }
-    fireKiBlasts(minimumEnergy: number) {
-        // Decide what to fire
-        if (this.kiBlastToFire === 0) {
-            this.kiBlastToFire = minimumEnergy + (200 - minimumEnergy)*Math.random();
-        }
-
-        const targetCenter = this.target.getCenter();
-        const npcCenter = this.npc.getCenter();
-        // If player is near, run
-        if (getDistance(targetCenter, npcCenter) < 100) {
-            return this.getAwayFromPlayer();
-        }
-
-        // Charge up enough energy
-        if (this.npc.kiBlastDamage === 0 && this.npc.stats.energy < this.kiBlastToFire) {
-            return this.charge();
-        }
-        const actions = {up: 0, down: 0, left: 0, right: 0, c: 0, x: 0, z: 0};
-
-        // Start Firing
-        actions.z = 1;
-        const [targetX, targetY] = this.target.getDimensions();
-        const [npcX, npcY] = this.npc.getDimensions();
-
-        let needAlignPositions = false;
-        // Align positions
-        if (Math.abs(npcY - targetY) > 10) {
-            if (npcY < targetY) {
-                actions.down = 1;
-            }
-            else {
-                actions.up = 1;
-            }
-            actions.c = 1;
-            needAlignPositions = true;
-        }
-        // Face player
-        if (targetX > npcX) {
-            this.npc.setDirection(Direction.right);
-        }
-        else {
-            this.npc.setDirection(Direction.left);
-        }
-        // Release Firing (and if player is aligned)
-        if ((this.npc.kiBlastDamage >= this.kiBlastToFire || this.npc.stats.energy === 0) && !needAlignPositions) {
-            actions.z = 0;
-            this.kiBlastToFire = 0;
-        }
-        return actions;
-    }
-    rapidfireKiBlasts() {
-        // If out of energy, charge
-        if (this.npc.stats.energy < 10) {
-            this.rapidFireStates.state = 0;
-        }
-
-        // Decide what to fire
-        if (this.rapidFireStates.state === 0) {
-            this.kiBlastToFire = 100 + 100*Math.random();
-            this.rapidFireStates.state = 2;
-        }
-
-        const targetCenter = this.target.getCenter();
-        const npcCenter = this.npc.getCenter();
-        // If player is near, run
-        if (getDistance(targetCenter, npcCenter) < 100) {
-            return this.getAwayFromPlayer();
-        }
-
-        // Charge up enough energy
-        if (this.npc.kiBlastDamage === 0 && this.npc.stats.energy < this.kiBlastToFire && this.rapidFireStates.state === 2) {
-            return this.charge();
-        }
-        const actions = {up: 0, down: 0, left: 0, right: 0, c: 0, x: 0, z: 0};
-
-        if (this.rapidFireStates.state === 2) {
-            this.rapidFireStates.state = 1;
-        }
-        // Start Firing
-        actions.z = 1;
-        const [targetX, targetY] = this.target.getDimensions();
-        const [npcX, npcY] = this.npc.getDimensions();
-
-        let needAlignPositions = false;
-        // Align positions
-        if (Math.abs(npcY - targetY) > 10) {
-            if (npcY < targetY) {
-                actions.down = 1;
-            }
-            else {
-                actions.up = 1;
-            }
-            needAlignPositions = true;
-        }
-        // Face player
-        if (targetX > npcX) {
-            this.npc.setDirection(Direction.right);
-        }
-        else {
-            this.npc.setDirection(Direction.left);
-        }
-        // Release Firing (and if player is aligned)
-        if (this.npc.kiBlastDamage >= 5 && !needAlignPositions) {
-            actions.z = 0;
-        }
-        return actions;
-    }
-    selfExplosion() {
-        if (this.npc.stats.energy < 200) {
-            this.explosionStates.state = 0;
-        }
-        else if (getDistance(this.npc.getCenter(), this.target.getCenter()) > 20) {
-            this.explosionStates.state = 1;
-        }
-        else {
-            this.explosionStates.state = 2;
-        }
-        switch (this.explosionStates.state) {
-            case 0:
                 return this.charge();
-            case 1:
-                return this.chasePlayer(this.npc);
-            case 2:
-                return {up: 0, down: 0, left: 0, right: 0, c: 1, x: 1, z: 0};
+            }
         }
+
+        if (this.volley.startedAt < 0) {
+            this.volley.startedAt = this.frame;
+            this.resetSteer();
+        }
+        const aimY = seen.center[1] + this.volley.aimOffset;
+        const myY = npc.getCenter()[1];
+        const aligned = Math.abs(aimY - myY) <= ALIGN_TOLERANCE;
+        const move = this.steer(() => ({
+            ...noMove(),
+            up: aimY < myY - ALIGN_TOLERANCE ? 1 : 0,
+            down: aimY > myY + ALIGN_TOLERANCE ? 1 : 0,
+        }), Math.max(2, s.decisionInterval / 3));
+        this.faceTarget(seen);
+
+        const ready = npc.kiBlastDamage >= this.volley.desired || npc.stats.energy === 0;
+        const impatient = this.frame - this.volley.startedAt > s.aimPatience;
+        if (ready && (aligned || impatient)) {
+            this.volley = null;
+            return idle();
+        }
+        return this.withMove(move, {z: 1});
     }
-    transform() {
-        if (this.npc.energy < 200) {
+    rapidFire(seen: Snapshot, distance: number): actions {
+        const npc = this.npc;
+        if (this.refillTo === 0 && npc.stats.energy < 10 && npc.kiBlastDamage === 0) {
+            this.refillTo = randomFloat(80, 200);
+        }
+        if (this.refillTo > 0) {
+            if (npc.stats.energy >= this.refillTo) {
+                this.refillTo = 0;
+            }
+            else if (distance < TOO_CLOSE) {
+                return this.withMove(this.steer(() => this.awayFrom(seen.center)));
+            }
+            else {
+                return this.charge();
+            }
+        }
+        return this.fire(seen, distance, 5, 25);
+    }
+    retreat(seen: Snapshot, distance: number): actions {
+        if (distance < this.settings.keepDistance && this.npc.kiBlastDamage === 0) {
+            return this.withMove(this.steer(() => this.awayFrom(seen.center)));
+        }
+        if (this.npc.stats.energy < 150 && this.npc.kiBlastDamage === 0) {
             return this.charge();
         }
-        return {up: 0, down: 0, left: 0, right: 0, c: 1, x: 1, z: 0};
+        return this.fire(seen, distance, 5, 30);
     }
-    getDistanceFromTarget() {
-        const targetCenter = this.target.getCenter();
-        const npcCenter = this.npc.getCenter();
-        return getDistance(targetCenter, npcCenter);
+    hesitate(distance: number): actions {
+        return distance > 150 ? this.charge() : idle();
+    }
+    selfExplosion(seen: Snapshot): actions {
+        if (this.npc.stats.energy < 200) {
+            return this.charge();
+        }
+        if (getDistance(this.npc.getCenter(), seen.center) > 20) {
+            const move = this.steer(() => this.towards(seen.center, 8));
+            return this.withMove(move, {c: 1});
+        }
+        return {...idle(), c: 1, x: 1};
+    }
+    transform(): actions {
+        if (this.npc.stats.energy < 200) {
+            return this.charge();
+        }
+        return {...idle(), c: 1, x: 1};
+    }
+
+    // ---------- Dodging ----------
+
+    dodge(): actions | null {
+        if (this.dodgeFrames > 0) {
+            this.dodgeFrames--;
+            return this.dodgeActions();
+        }
+        const lane = this.findThreatLane();
+        if (!lane) {
+            return null;
+        }
+        this.planDodge(lane.top, lane.bottom);
+        return this.dodgeActions();
+    }
+    dodgeActions(): actions {
+        return {
+            ...idle(),
+            up: this.dodgeUp ? 1 : 0,
+            down: this.dodgeUp ? 0 : 1,
+            c: 1,
+            // Keep holding a charging blast so dodging doesn't fire it by accident
+            z: this.npc.isChargingKiBlast ? 1 : 0,
+        };
+    }
+    readThreat(): ProjectileRead {
+        return {
+            seenAt: this.frame,
+            reaction: jitter(this.settings.reactionFrames),
+            willDodge: Math.random() < this.settings.dodgeChance,
+        };
+    }
+    findThreatLane(): {top: number; bottom: number} | null {
+        const [nx, ny, nw, nh] = this.npc.getDimensions();
+
+        for (const projectile of this.objects.getKiBlasts()) {
+            if (!projectile.owner || projectile.owner.getTeam() === this.npc.getTeam()) {
+                continue;
+            }
+            const [px, py, pw, ph] = projectile.getDimensions();
+            if (py > ny + nh || py + ph < ny) {
+                continue;
+            }
+            const gap = projectile.direction === Direction.right ? nx - (px + pw) : px - (nx + nw);
+            if (gap < 0 || gap / Math.max(1, projectile.speed) > DANGER_LOOKAHEAD) {
+                continue;
+            }
+            let read = this.projectileReads.get(projectile);
+            if (!read) {
+                read = this.readThreat();
+                this.projectileReads.set(projectile, read);
+            }
+            if (read.willDodge && this.frame - read.seenAt >= read.reaction) {
+                return {top: py, bottom: py + ph};
+            }
+        }
+
+        // Sidestep a target that is lined up and charging a big blast at us
+        const target = this.target;
+        const [tx, ty, , th] = target.getDimensions();
+        const facingMe = (target.direction === Direction.right) === (tx < nx);
+        const lined = Math.abs(ty - ny) < nh;
+        if (target.isChargingKiWave() && facingMe && lined && target.kiBlastDamage > 60) {
+            if (!this.chargeRead) {
+                this.chargeRead = this.readThreat();
+                this.chargeRead.willDodge = Math.random() < this.settings.dodgeChance * 0.6;
+            }
+            if (this.chargeRead.willDodge && this.frame - this.chargeRead.seenAt >= this.chargeRead.reaction) {
+                this.chargeRead.willDodge = false;
+                return {top: ty - 10, bottom: ty + th + 10};
+            }
+        }
+        else {
+            this.chargeRead = null;
+        }
+        return null;
+    }
+    planDodge(laneTop: number, laneBottom: number) {
+        const [, ny, , nh] = this.npc.getDimensions();
+        const [, by, , bh] = this.objects.getBackground().getDimensions();
+        const upDistance = ny + nh - laneTop + 4;
+        const downDistance = laneBottom - ny + 4;
+
+        let up = upDistance <= downDistance;
+        // Sometimes pick the long way, like a person would
+        if (Math.random() < this.settings.mistakeChance * 2) {
+            up = !up;
+        }
+        if (up && ny - upDistance < by) {
+            up = false;
+        }
+        else if (!up && ny + nh + downDistance > by + bh) {
+            up = true;
+        }
+        this.dodgeUp = up;
+        const distance = up ? upDistance : downDistance;
+        this.dodgeFrames = Math.ceil(distance / (this.npc.baseSpeed * 2)) + randomInt(0, this.settings.dodgeOvershoot);
     }
 }

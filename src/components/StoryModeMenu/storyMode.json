@@ -7,6 +7,7 @@
                 "background" : "kame_house",
                 "battle-thumbnail" : "goku_and_krillin_vs_raditz",
                 "title" : "Reunions",
+                "opponentAi" : {"difficulty": "easy", "personality": "aggressive"},
                 "objectives" : "Survive the fight against Raditz!",
                 "timer" : 1800
             },
@@ -24,6 +25,7 @@
                 "background" : "raditz_area",
                 "battle-thumbnail" : "kid_gohan_vs_piccolo",
                 "title" : "The Training",
+                "opponentAi" : {"difficulty": "medium", "personality": "tactical"},
                 "objectives" : "Survive the training with Piccolo!",
                 "timer" : 1800
             },
@@ -47,6 +49,7 @@
                 "background" : "wastelands",
                 "battle-thumbnail" : "z_fighters_vs_saibamen",
                 "title" : "Let the games begin!",
+                "opponentAi" : {"difficulty": "easy", "personality": "brawler"},
                 "objectives" : "Defeat all the Saibamen!"
             },
             {
@@ -473,6 +476,7 @@
                 "background" : "cell_games",
                 "battle-thumbnail" : "cell_games_saga_goku_vs_cell",
                 "title" : "Goku vs Cell",
+                "opponentAi" : {"difficulty": "hard", "personality": "tactical"},
                 "objectives" : "Defeat Perfect Cell!"
             },
             {

@@ -25,7 +25,7 @@ export class Sounds {
         this.#playSound("tri_beam.wav");
     }
     #playSound(str) {
-        const audio = new Audio(`sounds/${str}`);
+        const audio = new Audio(`${process.env.PUBLIC_URL}/sounds/${str}`);
         audio.play();
     }
 }

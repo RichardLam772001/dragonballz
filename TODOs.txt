@@ -9,14 +9,14 @@ Add taunts (e.g frieza doing a "come at me" gesture with his hands as an emoji a
 (DONE) Add max transformations (Make sure to update canTransform() function, and comparisons display)
 (DONE) Add AI ability to transform
 (DONE) Add big ki waves destroy small ki blasts (or even if ki blasts/ki waves have big enough gap in power, destroy the smaller one)
-Add aggressive behavior to AI (more punching)
-Add that when AI is shot at, switch to target that attacked
+(DONE) Add aggressive behavior to AI (more punching)
+(DONE) Add that when AI is shot at, switch to target that attacked
 (DONE) Add custom healths for story mode battles
 (DONE) Switch playable character during story mode menu
 (DONE) Add more sounds (ki wave, transform, death beam, special beam cannon)
 (DONE) Fix sounds 
 (DONE) Style title cards in story mode menu header
-Smarter AI - dodge ki blasts
+(DONE) Smarter AI - dodge ki blasts
 (DONE) Profile pics
 (DONE) Stats comparison display in GUI
 (DONE) Transform button in stats comparison GUI
@@ -31,7 +31,7 @@ Exploration missions to find dragon balls or chase gregory/bubbles on king kai's
 (DONE) Special Beam Cannon - Ability to drill through targets
 Final Flash
 (DONE) NPC class (AI + Character)
-Have AI run when low on health and play more safe
+(DONE) Have AI run when low on health and play more safe
 (DONE) Different size characters
 (DONE) Regeneration ability
 (DONE) Majin buu

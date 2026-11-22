@@ -13,7 +13,7 @@ const HeaderArrow: React.FC<HeaderArrowProps> = ({ large, left, onClick }) => {
     const direction = left ? "previous" : "forward";
 
     return (
-        <img className={`header-arrow ${size}`} src={`./menus/${direction}_button.png`} alt="back" onClick={onClick}/>
+        <img className={`header-arrow ${size}`} src={`${process.env.PUBLIC_URL}/menus/${direction}_button.png`} alt="back" onClick={onClick}/>
     );
 }
 

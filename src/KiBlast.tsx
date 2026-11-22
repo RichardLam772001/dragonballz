@@ -71,7 +71,7 @@ export class KiBlast {
                     character.addEnergy(this.damage);
                 }
                 else {
-                    character.removeHealth(calculateKiBlastDamage(this.damage, this.ownerSpecialAttack, character.stats.defense));
+                    character.removeHealth(calculateKiBlastDamage(this.damage, this.ownerSpecialAttack, character.stats.defense), this.owner);
                 }
                 this.removeSelf();
             }

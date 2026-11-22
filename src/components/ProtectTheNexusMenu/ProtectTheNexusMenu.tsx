@@ -22,6 +22,8 @@ import { Nexus } from "./Nexus.tsx";
 import { NexusAI } from "./NexusAI.tsx";
 // @ts-ignore
 import { NexusHealthDisplays } from "./NexusHealthDisplays.tsx";
+// @ts-ignore
+import { resolveAISettings } from "../../AISettings.tsx";
 
 interface ProtectTheNexusMenuProps {
     visible: boolean;
@@ -160,7 +162,7 @@ const startBattle = (userTeam, opponentTeam, background, runAnimation, setShowNe
         const health = userTeam[i].health ? userTeam[i].health : DEFAULT_HEALTH;
         if (obj !== "") {
             const npc = new NPC(100, 80*i, Team.One, obj, objects, health, userTeam[i].maxTransformations);
-            npc.ai = new NexusAI(npc.objects, npc.npc, {defender: userTeam[i].defender ? userTeam[i].defender : false});
+            npc.ai = new NexusAI(npc.objects, npc.npc, {defender: userTeam[i].defender ? userTeam[i].defender : false, aiSettings: resolveAISettings(userTeam[i].ai)});
             npcs.push(npc);
         }
     }
@@ -170,7 +172,7 @@ const startBattle = (userTeam, opponentTeam, background, runAnimation, setShowNe
         const health = opponentTeam[i].health ? opponentTeam[i].health : DEFAULT_HEALTH;
         if (obj !== "") {
             const npc = new NPC(backgroundObj.getDimensions()[2] - 100, 500, Team.Two, obj, objects, health, opponentTeam[i].maxTransformations);
-            npc.ai = new NexusAI(npc.objects, npc.npc, {defender: opponentTeam[i].defender ? opponentTeam[i].defender : false});
+            npc.ai = new NexusAI(npc.objects, npc.npc, {defender: opponentTeam[i].defender ? opponentTeam[i].defender : false, aiSettings: resolveAISettings(opponentTeam[i].ai)});
             npcs.push(npc);
         }
     }

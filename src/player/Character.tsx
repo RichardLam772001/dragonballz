@@ -127,6 +127,8 @@ export class Character {
     protected specialMoves: SpecialMoves;
 
     maxEnergyLimit = 200;
+    lastAttacker: Character | null = null;
+    hitCount = 0;
     healerTimer = new Timer(20);
 
     constructor(x: number, y: number, width: number, height: number, sounds: Sounds, team: Team, id: string, health: number, maxTransformations = 1000) {
@@ -335,7 +337,7 @@ export class Character {
         for (const character of characters) {
             if (character !== this && character.getTeam() !== this.getTeam() && intersect(character.getDimensions(), this.getDimensions())) {
                 const damage = calculatePunchDamage(this.stats.attack, character.stats.defense);
-                character.removeHealth(damage);
+                character.removeHealth(damage, this);
                 this.sounds.playAttackSound();
             }
         }
@@ -447,8 +449,12 @@ export class Character {
     isChargingKiWave() {
         return this.state === State.charging_ki_blast;
     }
-    removeHealth(damage: number) {
+    removeHealth(damage: number, attacker: Character | null = null) {
         this.stats.health -= damage;
+        if (attacker && attacker !== this) {
+            this.lastAttacker = attacker;
+            this.hitCount++;
+        }
         if (this.stats.health <= 0) {
             this.state = State.dead;
         }

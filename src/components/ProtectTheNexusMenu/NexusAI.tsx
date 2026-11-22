@@ -6,6 +6,8 @@ import { Objects } from "./Objects.tsx";
 import { Character, Direction } from "../../player/Character.tsx";
 // @ts-ignore
 import { getDistance, randomInt } from "../../Utils.tsx";
+// @ts-ignore
+import { AISettings, resolveAISettings } from "../../AISettings.tsx";
 
 export enum NexusAiType {
     defender,
@@ -18,6 +20,7 @@ export class NexusAI {
     npc: Character;
     punchTimer: number;
     normalAI: AI;
+    settings: AISettings;
 
     nexusAiType: NexusAiType | null;
     defenderTarget: Character;
@@ -29,11 +32,12 @@ export class NexusAI {
         isFiring: boolean;
     };
 
-    constructor(objects, npc: Character, options={defender: null}) {
+    constructor(objects, npc: Character, options: {defender?: boolean | null, aiSettings?: AISettings} = {defender: null}) {
         this.objects = objects;
         this.npc = npc;
         this.punchTimer = 0;
-        this.normalAI = new AI(objects, npc);
+        this.settings = options.aiSettings ?? resolveAISettings();
+        this.normalAI = new AI(objects, npc, this.settings);
         this.nexusAiType = null;
         if (options.defender === true) {
             this.nexusAiType = NexusAiType.defender;
@@ -159,10 +163,9 @@ export class NexusAI {
         return actions;
     }
     punching() {
-        // 5 punches per second
         const actions = {up: 0, down: 0, left: 0, right: 0, c: 0, x: 1, z: 0};
         this.punchTimer += 1;
-        if (this.punchTimer < 20) {
+        if (this.punchTimer < this.settings.punchInterval) {
             return actions;
         }
         actions.x = 0;

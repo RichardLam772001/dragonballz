@@ -61,12 +61,12 @@ export const CharacterDisplays: React.FC<CharacterDisplaysProps> = ({userTeam, o
 
     return (
         <div id="characterDisplays">
-            <img className="transformCharacterButton" onClick={transformUser} src="./menus/grey_up_arrow.png" alt="transformButton"/>
-            <img className="nextCharacterButton" onClick={nextUserIndex} src="./menus/stats_next_user_button.png" alt="transformButton"/>
+            <img className="transformCharacterButton" onClick={transformUser} src={`${process.env.PUBLIC_URL}/menus/grey_up_arrow.png`} alt="transformButton"/>
+            <img className="nextCharacterButton" onClick={nextUserIndex} src={`${process.env.PUBLIC_URL}/menus/stats_next_user_button.png`} alt="transformButton"/>
             <canvas id="characterDisplaysCanvas" width={300} height={100}/>
-            <img className="transformCharacterButton" onClick={transformOpponent} src="./menus/grey_up_arrow.png" alt="transformButton"/>
+            <img className="transformCharacterButton" onClick={transformOpponent} src={`${process.env.PUBLIC_URL}/menus/grey_up_arrow.png`} alt="transformButton"/>
             <img className="nextCharacterButton" onClick={nextOpponentIndex}
-                src="./menus/stats_next_user_button.png"
+                src={`${process.env.PUBLIC_URL}/menus/stats_next_user_button.png`}
                 alt="nextCharButton"
             />
         </div>

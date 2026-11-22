@@ -3,6 +3,7 @@ import { Background } from './Background.tsx';
 import { Camera } from './Camera.tsx';
 import { Controls } from './Controls.tsx';
 import { NPC } from './player/NPC.tsx';
+import { resolveAISettings } from './AISettings.tsx';
 import { SoundsHandler } from './SoundsHandler.tsx';
 import LoadImages from './components/LoadImages.tsx';
 import { Objects } from "./Objects.tsx";
@@ -78,7 +79,7 @@ const showNextButton = (objects) => {
   return bool;
 }
 
-const startBattle = (userTeam, opponentTeam, background, runAnimation, setShowNextButton, timer, playerIndex) => {
+const startBattle = (userTeam, opponentTeam, background, runAnimation, setShowNextButton, timer, playerIndex, battleAi = {}) => {
 
   const animate = () => {
     if (runAnimation.getRunAnimation()) {
@@ -137,7 +138,8 @@ const startBattle = (userTeam, opponentTeam, background, runAnimation, setShowNe
     const obj = userTeam[i].name;
     const health = userTeam[i].health ? userTeam[i].health : DEFAULT_HEALTH;
     if (obj !== "") {
-      npcs.push(new NPC(100, 80*i, Team.One, obj, objects, health, userTeam[i].maxTransformations));
+      const aiSettings = resolveAISettings(battleAi.allyAi, userTeam[i].ai);
+      npcs.push(new NPC(100, 80*i, Team.One, obj, objects, health, userTeam[i].maxTransformations, aiSettings));
     }
   }
 
@@ -145,7 +147,8 @@ const startBattle = (userTeam, opponentTeam, background, runAnimation, setShowNe
     const obj = opponentTeam[i].name;
     const health = opponentTeam[i].health ? opponentTeam[i].health : DEFAULT_HEALTH;
     if (obj !== "") {
-      npcs.push(new NPC(backgroundObj.getDimensions()[2] - 100, 500, Team.Two, obj, objects, health, opponentTeam[i].maxTransformations));
+      const aiSettings = resolveAISettings(battleAi.opponentAi, opponentTeam[i].ai);
+      npcs.push(new NPC(backgroundObj.getDimensions()[2] - 100, 500, Team.Two, obj, objects, health, opponentTeam[i].maxTransformations, aiSettings));
     }
   }
 

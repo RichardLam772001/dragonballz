@@ -12,7 +12,7 @@ export class SelfExplosion {
             const charPolygon = new Polygon(character.getDimensions());
             const kiBlastPolygon = new Polygon(dimensions);
             if (owner !== character && character.getTeam() !== owner.getTeam() && isRectsIntersect(charPolygon, kiBlastPolygon)) {
-                character.removeHealth(calculateSelfExplosionDamage(damage, owner.stats.specialAttack, character.stats.defense));
+                character.removeHealth(calculateSelfExplosionDamage(damage, owner.stats.specialAttack, character.stats.defense), owner);
             }
         }
     }

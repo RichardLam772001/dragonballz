@@ -14,7 +14,7 @@ import ObjectivesBoard from "./ObjectivesBoard.tsx";
 const storyModeObj = storyModeJson["storyMode"];
 
 interface StoryModeMenuProps {
-    startBattle: (userTeam, opponentTeam, background, currentMenu, setShowNextButton, timer, playerIndex) => void;
+    startBattle: (userTeam, opponentTeam, background, currentMenu, setShowNextButton, timer, playerIndex, battleAi) => void;
     runAnimation: any;
     setCurrentMenu: React.Dispatch<React.SetStateAction<string>>;
     visible: boolean;
@@ -61,7 +61,7 @@ export const StoryModeMenu: React.FC<StoryModeMenuProps> = ({ startBattle, runAn
 
     const startFight = () => {
         setCurrentMenu("");
-        startBattle(userTeam, opponentTeam, background, runAnimation, setShowNextButton, timer, playerIndex);
+        startBattle(userTeam, opponentTeam, background, runAnimation, setShowNextButton, timer, playerIndex, {allyAi: data.allyAi, opponentAi: data.opponentAi});
     }
     const handleClickCharacterSlot = (index) => {
         setPlayerIndex(index);
@@ -90,7 +90,7 @@ export const StoryModeMenu: React.FC<StoryModeMenuProps> = ({ startBattle, runAn
         else {
             setCurrentSagaBattle(previousSagaBattle);
         }
-        playSound("sounds/click_2.mp3");
+        playSound(`${process.env.PUBLIC_URL}/sounds/click_2.mp3`);
     }
     const incrementCurrentSagaBattle = () => {
         const nextSagaBattle = currentSagaBattle+1;
@@ -103,14 +103,14 @@ export const StoryModeMenu: React.FC<StoryModeMenuProps> = ({ startBattle, runAn
             return;
         }
         setCurrentSagaBattle(nextSagaBattle);
-        playSound("sounds/click_1.mp3");
+        playSound(`${process.env.PUBLIC_URL}/sounds/click_1.mp3`);
     }
 
     return (visible ?
         <div id="storyModeMenu">
             <div className="left">
                 <div className="battle-ground">
-                    <img className="background" src={`./sprites/backgrounds/${background}.png`} alt={"background"}/>
+                    <img className="background" src={`${process.env.PUBLIC_URL}/sprites/backgrounds/${background}.png`} alt={"background"}/>
                     <div className="empty-container-on-top-of-background">
                         <div className="position-relative">
                             <div className="header">
@@ -137,7 +137,7 @@ export const StoryModeMenu: React.FC<StoryModeMenuProps> = ({ startBattle, runAn
             </div>
             <div className="divider" />
             <div className="right">
-                <img src={`./story_mode_thumbnails/${battleThumbnail}.png`} className="battle-thumbnail" alt={"battle-thumbnail"}/>
+                <img src={`${process.env.PUBLIC_URL}/story_mode_thumbnails/${battleThumbnail}.png`} className="battle-thumbnail" alt={"battle-thumbnail"}/>
                 <div className="bottom-container">
                     <div className="all-character-slots">
                         <div className="character-slots">
@@ -179,8 +179,8 @@ export const StoryModeMenu: React.FC<StoryModeMenuProps> = ({ startBattle, runAn
                         </div>
                     </div>
                     <div className="bottom-labels">
-                        <img src="./menus/user_team.png" alt={""}/>
-                        <img src="./menus/opponent_team.png" alt={""}/>
+                        <img src={`${process.env.PUBLIC_URL}/menus/user_team.png`} alt={""}/>
+                        <img src={`${process.env.PUBLIC_URL}/menus/opponent_team.png`} alt={""}/>
                     </div>
                 </div>
             </div>

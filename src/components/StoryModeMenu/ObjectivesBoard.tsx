@@ -12,7 +12,7 @@ const ObjectivesBoard: React.FC<ObjectivesBoardProps> = ({ objectives }) => {
             <div className="position-relative center">
                 <img
                     className="objectives-board-background"
-                    src={"menus/objectives_board/goku.png"}
+                    src={`${process.env.PUBLIC_URL}/menus/objectives_board/goku.png`}
                     alt="objectives-board-background"
                 />
                 <div className="objectives">{objectives}</div>

@@ -166,7 +166,7 @@ export class KiWave {
             character.addEnergy(this.damage);
         }
         else {
-            character.removeHealth(calculateKiWaveDamage(this.damage, this.ownerSpecialAttack, character.stats.defense));
+            character.removeHealth(calculateKiWaveDamage(this.damage, this.ownerSpecialAttack, character.stats.defense), this.owner);
         }
         this.#removeSelf();
     }
