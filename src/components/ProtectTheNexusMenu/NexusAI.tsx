@@ -8,6 +8,11 @@ import { Character, Direction } from "../../player/Character.tsx";
 import { getDistance, randomInt } from "../../Utils.tsx";
 // @ts-ignore
 import { AISettings, resolveAISettings } from "../../AISettings.tsx";
+// @ts-ignore
+import { GAME_SETTINGS } from "../../GameSettings.tsx";
+
+const MAX_ENERGY = GAME_SETTINGS.energy.max;
+const MAX_CHARGE = GAME_SETTINGS.kiCharge.max;
 
 export enum NexusAiType {
     defender,
@@ -174,14 +179,14 @@ export class NexusAI {
     }
     useTriBeam(target, nexus) {
         // Charge enough
-        if (this.npc.stats.energy < 200 && !this.tribeamStates.isFiring) {
+        if (this.npc.stats.energy < MAX_ENERGY && !this.tribeamStates.isFiring) {
             return {up: 0, down: 0, left: 0, right: 0, c: 1, x: 0, z: 0};
         }
         const targetXCenter = target.x + (target.width / 2);
 
         const actions = {up: 0, down: 0, left: 0, right: 0, c: 0, x: 0, z: 0};;
 
-        if (this.npc.kiBlastDamage < 200) {
+        if (this.npc.kiBlastDamage < MAX_CHARGE) {
             if (this.npc.stats.energy === 0) {
                 this.tribeamStates.isFiring = false;
                 return actions;
@@ -198,7 +203,7 @@ export class NexusAI {
             // player is on left of npc
             if (target.x < this.npc.x) {
                 // tri beam ready to fire
-                if (this.npc.kiBlastDamage === 200) {
+                if (this.npc.kiBlastDamage === MAX_CHARGE) {
                     // Align y's
                     const targetCenter = target.getCenter();
                     const npcCenter = this.npc.getCenter();
@@ -231,7 +236,7 @@ export class NexusAI {
             // player is on right of npc
             if (this.npc.x < target.x) {
                 // tri beam ready to fire
-                if (this.npc.kiBlastDamage === 200) {
+                if (this.npc.kiBlastDamage === MAX_CHARGE) {
                     // Align y's
                     const targetCenter = target.getCenter();
                     const npcCenter = this.npc.getCenter();

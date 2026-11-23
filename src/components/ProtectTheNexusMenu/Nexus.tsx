@@ -4,6 +4,8 @@ import { Objects } from "../../Objects.tsx";
 import { Team, State, Character } from "../../player/Character.tsx";
 // @ts-ignore
 import {getDistance} from "../../Utils.tsx";
+// @ts-ignore
+import { GAME_SETTINGS } from "../../GameSettings.tsx";
 
 export class Nexus {
 
@@ -19,16 +21,16 @@ export class Nexus {
 
     healTimer: number;
 
-    readonly reviveDelay = 10 * 1000;
-    readonly healDelay = 10;
+    readonly reviveDelay = GAME_SETTINGS.nexus.reviveDelayMs;
+    readonly healDelay = GAME_SETTINGS.nexus.healIntervalFrames;
 
     constructor(x, y, team, objects) {
         this.x = x;
         this.y = y;
-        this.width = 100;
-        this.height = 100;
-        this.health = 1000;
-        this.maxHealth = 1000;
+        this.width = GAME_SETTINGS.nexus.size;
+        this.height = GAME_SETTINGS.nexus.size;
+        this.health = GAME_SETTINGS.nexus.health;
+        this.maxHealth = GAME_SETTINGS.nexus.health;
         this.team = team;
         this.objects = objects;
         this.revivingCharacters = [];
@@ -45,8 +47,8 @@ export class Nexus {
         // Heal teammates
         if (this.healTimer === this.healDelay) {
             for (const character of this.objects.getCharacters()) {
-                if (character.getTeam() === this.team && getDistance(character.getCenter(), this.getCenter()) < 100) {
-                    character.addHealth(5);
+                if (character.getTeam() === this.team && getDistance(character.getCenter(), this.getCenter()) < GAME_SETTINGS.nexus.healRange) {
+                    character.addHealth(GAME_SETTINGS.nexus.healAmount);
                 }
             }
             this.healTimer = 0;
@@ -56,13 +58,13 @@ export class Nexus {
         }
     }
     takeDamage(character) {
-        this.health -= character.stats.attack / 300;
+        this.health -= character.stats.attack / GAME_SETTINGS.nexus.punchDamageDivisor;
         if (this.health <= 0) {
             this.objects.removeNexus(this);
         }
     }
     reviveCharacter(character) {
-        character.stats.health = 500;
+        character.stats.health = GAME_SETTINGS.nexus.reviveHealth;
         character.state = State.standing;
         character.x = this.x;
         character.y = this.y;

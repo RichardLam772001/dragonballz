@@ -2,6 +2,8 @@
 import { KiBlast } from "./KiBlast.tsx";
 // @ts-ignore
 import { Objects } from "./Objects.tsx";
+// @ts-ignore
+import { GAME_SETTINGS } from "./GameSettings.tsx";
 
 export class BigBangAttack extends KiBlast {
     
@@ -18,7 +20,7 @@ export class BigBangAttack extends KiBlast {
         this.frameDelay = 2;
         this.frameTimer = 0;
         this.frameCounter = 0; //@ts-ignore
-        this.speed = 8;
+        this.speed = GAME_SETTINGS.projectiles.bigBangAttackSpeed;
     }
     draw(ctx, drawPos) {
         this.frameTimer++;

@@ -1,3 +1,6 @@
+// @ts-ignore
+import { GAME_SETTINGS } from "./GameSettings.tsx";
+
 
 export const isRectsIntersect = (rect1: Polygon, rect2: Polygon) => {
     const [rect1_x1, rect1_y1, rect1_x2, rect1_y2] = rect1.getVertices();
@@ -47,11 +50,10 @@ export const minZero = (number: number) => {
     return number >= 0 ? number : 0;
 }
 
-const damageScaler = 0.7;
+const damageScaler = GAME_SETTINGS.damage.scaler;
 
 export const calculatePunchDamage = (attack: number, defense: number) => {
-    const BASE_PUNCH_DAMAGE = 5;
-    return damageScaler * (BASE_PUNCH_DAMAGE * attack / defense);
+    return damageScaler * (GAME_SETTINGS.damage.basePunch * attack / defense);
 }
 
 export const calculateKiBlastDamage = (kiBlastDamage: number, specialAttack: number, defense: number) => {
@@ -59,16 +61,29 @@ export const calculateKiBlastDamage = (kiBlastDamage: number, specialAttack: num
 }
 
 export const calculateSelfExplosionDamage = (damage: number, specialAttack: number, defense: number) => {
-    return damageScaler * (1.1 * damage * specialAttack / defense);
+    return damageScaler * (GAME_SETTINGS.damage.selfExplosionMultiplier * damage * specialAttack / defense);
 }
 
 export const calculateKiWaveDamage = (kiWaveDamage: number, specialAttack: number, defense: number) => {
     return damageScaler * (kiWaveDamage * specialAttack / defense);
 }
 
+// Beam knockback starting speed in px/frame. Tuning in GameSettings.knockback.
+export const calculateKnockback = (beamPower: number, specialAttack: number, defense: number) => {
+    // ratio 0.5 -> 20%, 1 -> 50%, 2 -> 80%, 4 -> 94% of max
+    const ratio = specialAttack / Math.max(1, defense);
+    const statScale = ratio ** 2 / (1 + ratio ** 2);
+    // Defender about 3x tougher than the attacker's special attack: no knockback at all
+    if (statScale < GAME_SETTINGS.knockback.minStatScale) {
+        return 0;
+    }
+    const power = Math.min(1, Math.max(0, beamPower / GAME_SETTINGS.kiCharge.max));
+    return GAME_SETTINGS.knockback.maxSpeed * power * statScale;
+}
+
 export const calcBaseSpeed = (speed: number) => {
-    // Range from 4 to 8
-    return 4 + 4 * (speed / 1000);
+    const {minSpeed, speedRange, speedStatScale} = GAME_SETTINGS.character;
+    return minSpeed + speedRange * (speed / speedStatScale);
 }
 
 export const getDistance = (points1, points2) => {

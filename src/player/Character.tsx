@@ -33,6 +33,8 @@ import { Nexus } from "../components/ProtectTheNexusMenu/Nexus.tsx";
 import { TriBeam } from "../waves/TriBeam.tsx";
 // @ts-ignore
 import { Timer } from "../Timer.tsx";
+// @ts-ignore
+import { GAME_SETTINGS } from "../GameSettings.tsx";
 
 export enum Direction {
     left,
@@ -126,10 +128,12 @@ export class Character {
     team: Team | number;
     protected specialMoves: SpecialMoves;
 
-    maxEnergyLimit = 200;
+    maxEnergyLimit = GAME_SETTINGS.energy.max;
     lastAttacker: Character | null = null;
     hitCount = 0;
-    healerTimer = new Timer(20);
+    // Horizontal px/frame from being hit by a beam; decays every frame
+    knockbackVelocity = 0;
+    healerTimer = new Timer(GAME_SETTINGS.healer.intervalFrames);
 
     constructor(x: number, y: number, width: number, height: number, sounds: Sounds, team: Team, id: string, health: number, maxTransformations = 1000) {
         const characterStats = stats[id];
@@ -154,7 +158,7 @@ export class Character {
             speed: characterStats["speed"],
             energy: 0
         };
-        this.maxHealth = 500;
+        this.maxHealth = GAME_SETTINGS.character.maxHealth;
         this.currentNumOfTransformations = 0;
         this.maxTransformations = maxTransformations;
 
@@ -190,7 +194,7 @@ export class Character {
 
         // Regeneration
         if (this.specialMoves.regeneration && this.stats.health < this.maxHealth) {
-            this.stats.health+=0.1;
+            this.stats.health += GAME_SETTINGS.character.regenerationPerFrame;
             if (this.stats.health > this.maxHealth) {
                 this.stats.health = this.maxHealth;
             }
@@ -210,17 +214,16 @@ export class Character {
             this.canAttack = true;
         }
 
-        if (this.stats.energy === 200 && actions.x && actions.c) {
+        if (this.stats.energy >= GAME_SETTINGS.energy.max && actions.x && actions.c) {
             // TRANSFORM
             if (this.canTransform()) {
                 this.transform();
             }
             // EXPLODE
             else if (this.specialMoves.selfExplosion) {
-                console.log(this.specialMoves.selfExplosion);
                 const center = this.getCenter();
                 new SelfExplosion(center[0], center[1], this, objects, this.stats.energy);
-                this.removeHealth(1000);
+                this.removeHealth(GAME_SETTINGS.damage.selfExplosionSelfDamage);
                 this.stats.energy = 0;
                 return;
             }
@@ -233,13 +236,13 @@ export class Character {
             this.state = State.charging_ki_blast;
             if (this.stats.energy > 0) {
                 if (!this.specialMoves.infiniteEnergy) {
-                    this.stats.energy-=1;
+                    this.stats.energy -= GAME_SETTINGS.energy.kiCostPerFrame;
                 }
-                if (this.kiBlastDamage < 200) {
+                if (this.kiBlastDamage < GAME_SETTINGS.kiCharge.max) {
                     this.kiBlastDamage+=1;
                 }
             }
-            if (this.kiBlastDamage > 170) {
+            if (this.kiBlastDamage > GAME_SETTINGS.kiCharge.superChargeVisual) {
                 this.isSuperChargingKiBlast = true;
             }
             isChargingKiBlast = true;
@@ -253,19 +256,21 @@ export class Character {
             this.isSuperChargingKiBlast = false;
         }
 
-        let isMoving = this.#handleMovement(actions, objects);
+        // Can't steer while being blasted back hard
+        const isStaggered = this.#handleKnockback(objects);
+        let isMoving = isStaggered ? false : this.#handleMovement(actions, objects);
 
         let isCharging = false;
         if (actions.c) {
             if (!isMoving && !isChargingKiBlast && !isFiringKiBlast) {
                 this.state = State.charging;
-                this.addEnergy(1);
+                this.addEnergy(GAME_SETTINGS.energy.chargePerFrame);
                 isCharging = true;
                 // specialMoves: healer
                 if (this.specialMoves.healer) {
                     for (const character of objects.getCharacters()) {
-                        if (character !== this && character.getTeam() === this.getTeam() && getDistance(character.getCenter(), this.getCenter()) < 60) {
-                            this.healerTimer.update(() => character.addHealth(10));
+                        if (character !== this && character.getTeam() === this.getTeam() && getDistance(character.getCenter(), this.getCenter()) < GAME_SETTINGS.healer.range) {
+                            this.healerTimer.update(() => character.addHealth(GAME_SETTINGS.healer.amount));
                         }
                     }
                 }
@@ -351,7 +356,7 @@ export class Character {
     #handleMovement(actions: actions, objects: Objects) {
         let isMoving = false;
         let finalSpeed = this.baseSpeed;
-        const superSpeedMultiplier = 2;
+        const superSpeedMultiplier = GAME_SETTINGS.character.superSpeedMultiplier;
         const background = objects.getBackground();
         const [backgroundX, backgroundY, backgroundWidth, backgroundHeight] = background.getDimensions();
         if (actions.up) {
@@ -402,22 +407,48 @@ export class Character {
         }
         return isMoving;
     }
+    applyKnockback(velocity: number) {
+        // Stronger hit wins; don't let a weak beam cancel a strong one
+        if (Math.abs(velocity) > Math.abs(this.knockbackVelocity)) {
+            this.knockbackVelocity = velocity;
+        }
+    }
+    #handleKnockback(objects: Objects) {
+        if (Math.abs(this.knockbackVelocity) < GAME_SETTINGS.knockback.stopSpeed) {
+            this.knockbackVelocity = 0;
+            return false;
+        }
+        const [backgroundX, , backgroundWidth] = objects.getBackground().getDimensions();
+        this.x += this.knockbackVelocity;
+        if (this.x <= backgroundX) {
+            this.x = backgroundX;
+            this.knockbackVelocity = 0;
+        }
+        else if (this.x + this.width >= backgroundX + backgroundWidth) {
+            this.x = backgroundX + backgroundWidth - this.width;
+            this.knockbackVelocity = 0;
+        }
+        const isStaggered = Math.abs(this.knockbackVelocity) > GAME_SETTINGS.knockback.staggerSpeed;
+        this.knockbackVelocity *= GAME_SETTINGS.knockback.decay;
+        return isStaggered;
+    }
     #handleReleaseKiBlast(objects: Objects) {
         this.state = State.firing_ki_blast;
-        if (this.kiBlastDamage > 100) {
+        const {waveThreshold, specialMoveThreshold, deathBeamMax} = GAME_SETTINGS.kiCharge;
+        if (this.kiBlastDamage > waveThreshold) {
             // Handle ki wave
             const [kiBlastX, kiBlastY] = this.#getKiBlastSpawnLocation();
 
             // Big Bang Attack
-            if (this.kiBlastDamage > 198 && this.specialMoves.bigBangAttack) {
+            if (this.kiBlastDamage > specialMoveThreshold && this.specialMoves.bigBangAttack) {
                 new BigBangAttack(objects, kiBlastX, kiBlastY, this.direction, this, this.kiBlastDamage, this.stats.specialAttack);
             }
             // Special Beam Cannon
-            else if (this.kiBlastDamage > 198 && this.specialMoves.specialBeamCannon) {
+            else if (this.kiBlastDamage > specialMoveThreshold && this.specialMoves.specialBeamCannon) {
                 new SpecialBeamCannon(objects, kiBlastX, kiBlastY, this.direction, this, this.kiBlastDamage, this.stats.specialAttack);
                 this.sounds.playSpecialBeamCannon();
             }
-            else if (this.kiBlastDamage > 198 && this.specialMoves.triBeam) {
+            else if (this.kiBlastDamage > specialMoveThreshold && this.specialMoves.triBeam) {
                 new TriBeam(objects, kiBlastX, kiBlastY, this.direction, this, this.kiBlastDamage, this.stats.specialAttack);
                 this.sounds.playTriBeam();
             }
@@ -432,7 +463,7 @@ export class Character {
             const [kiBlastX, kiBlastY] = this.#getKiBlastSpawnLocation();
 
             // Death beam
-            if (this.kiBlastDamage < 30 && this.specialMoves.deathBeam) {
+            if (this.kiBlastDamage < deathBeamMax && this.specialMoves.deathBeam) {
                 new DeathBeam(objects, kiBlastX, kiBlastY, this.direction, this, this.kiBlastDamage, this.stats.specialAttack);
                 this.sounds.playDeathBeam();
             }
@@ -458,7 +489,7 @@ export class Character {
         if (this.stats.health <= 0) {
             this.state = State.dead;
         }
-        if (this.stats.health <= -100) {
+        if (this.stats.health <= GAME_SETTINGS.character.corpseRemoveHealth) {
             // Remove corpse from screen
             this.x = -1000;
             this.y = -1000;

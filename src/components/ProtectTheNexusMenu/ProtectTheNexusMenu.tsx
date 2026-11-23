@@ -24,6 +24,8 @@ import { NexusAI } from "./NexusAI.tsx";
 import { NexusHealthDisplays } from "./NexusHealthDisplays.tsx";
 // @ts-ignore
 import { resolveAISettings } from "../../AISettings.tsx";
+// @ts-ignore
+import { GAME_SETTINGS } from "../../GameSettings.tsx";
 
 interface ProtectTheNexusMenuProps {
     visible: boolean;
@@ -144,13 +146,14 @@ const startBattle = (userTeam, opponentTeam, background, runAnimation, setShowNe
     setShowNextButton(false);
 
     // Initialize Players/Objects
-    const DEFAULT_HEALTH = 500;
+    const DEFAULT_HEALTH = GAME_SETTINGS.character.defaultHealth;
+    const SIZE = GAME_SETTINGS.character.defaultSize;
 
     const backgroundObj = new Background(0, 0, background);
 
     const playerObj = userTeam[playerIndex];
     const playerHealth = playerObj.health ? playerObj.health : DEFAULT_HEALTH;
-    const player = new Character(100, 500, 54, 54, soundsHandler.getInstance(), Team.One, playerObj.name, playerHealth, playerObj.maxTransformations);
+    const player = new Character(100, 500, SIZE, SIZE, soundsHandler.getInstance(), Team.One, playerObj.name, playerHealth, playerObj.maxTransformations);
 
     const objects = new Objects(backgroundObj, player);
     const npcs: NPC[] = [];

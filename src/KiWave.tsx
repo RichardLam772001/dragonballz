@@ -3,11 +3,11 @@ import { Explosions } from "./Explosions.tsx";
 // @ts-ignore
 import { Objects } from "./Objects.tsx";
 // @ts-ignore
-import { Character } from "./player/Character.tsx";
+import { Character, Direction } from "./player/Character.tsx";
 // @ts-ignore
-import { Direction } from "./player/Character.tsx";
+import { isRectsIntersect, Polygon, calculateKiWaveDamage, calculateKiBlastDamage, calculateKnockback } from "./Utils.tsx";
 // @ts-ignore
-import { isRectsIntersect, Polygon, calculateKiWaveDamage, calculateKiBlastDamage } from "./Utils.tsx";
+import { GAME_SETTINGS } from "./GameSettings.tsx";
 
 interface KiWaveComponent {
     x: number;
@@ -99,6 +99,7 @@ export class KiWave {
     owner: Character;
     grow: boolean;
     ownerSpecialAttack: number;
+    knocksBack = true;
 
     constructor(objects: Objects, x, y, direction, owner, damage: number, ownerSpecialAttack: number) {
         this.direction = direction;
@@ -109,7 +110,7 @@ export class KiWave {
         [this.kiWaveHead, this.kiWaveBody, this.kiWaveBase] = getKiWaveComponents(this.kiWaveSize, x, y);
         // const kiWaveBaseWidth = 20;
         // const baseX = direction === Direction.left ? x - kiWaveBaseWidth/3 : x;
-        this.speed = 5;
+        this.speed = GAME_SETTINGS.projectiles.kiWaveSpeed;
         this.timer = 1;
         this.damage = damage;
         this.owner = owner;
@@ -119,7 +120,7 @@ export class KiWave {
         // Removes ki blast
         setTimeout(() => {
             this.#removeSelf();
-        }, 6000);
+        }, GAME_SETTINGS.projectiles.kiWaveLifetimeMs);
     }
     getDimensions() {
         // Changes depending on left or right
@@ -161,20 +162,27 @@ export class KiWave {
         this.timer++;
     }
     handleOnCollide(character) {
+        this.applyHit(character);
+        this.#removeSelf();
+    }
+    // Explosion + damage (or energy, for absorbers) + knockback. Shared by every beam.
+    applyHit(character: Character) {
         this.objects.addExplosion(new Explosions(this.kiWaveHead.x, this.kiWaveHead.y, this.objects, this.damage));
         if (character.specialMoves.absorbEnergy) {
             character.addEnergy(this.damage);
+            return;
         }
-        else {
-            character.removeHealth(calculateKiWaveDamage(this.damage, this.ownerSpecialAttack, character.stats.defense), this.owner);
+        character.removeHealth(calculateKiWaveDamage(this.damage, this.ownerSpecialAttack, character.stats.defense), this.owner);
+        if (this.knocksBack) {
+            const speed = calculateKnockback(this.damage, this.ownerSpecialAttack, character.stats.defense);
+            character.applyKnockback(this.direction === Direction.left ? -speed : speed);
         }
-        this.#removeSelf();
     }
     handleCollideKiBlast(kiBlast) {
         if (kiBlast.getClass() === 'kiblast') {
             const kiBlastDamage = calculateKiBlastDamage(kiBlast.damage, kiBlast.owner.stats.specialAttack, 1);
             const thisKiWaveDamage = calculateKiWaveDamage(this.damage, this.owner.stats.specialAttack, 1);
-            if (kiBlastDamage < 0.5 * thisKiWaveDamage) {
+            if (kiBlastDamage < GAME_SETTINGS.damage.kiWaveOverpowerRatio * thisKiWaveDamage) {
                 this.objects.removeKiBlast(kiBlast);
             }
         }

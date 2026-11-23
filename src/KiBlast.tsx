@@ -8,6 +8,8 @@ import { Character, Direction } from "./player/Character.tsx";
 import { calculateKiBlastDamage } from "./Utils.tsx";
 // @ts-ignore
 import { isRectsIntersect, Polygon } from "./Utils.tsx";
+// @ts-ignore
+import { GAME_SETTINGS } from "./GameSettings.tsx";
 
 const kiBlastMapper = (damage: number) => {
     if (damage < 30) {
@@ -43,7 +45,7 @@ export class KiBlast {
         this.direction = direction;
         this.x = x;
         this.y = y;
-        this.speed = 5;
+        this.speed = GAME_SETTINGS.projectiles.kiBlastSpeed;
         this.damage = damage;
         this.owner = owner;
         this.ownerSpecialAttack = ownerSpecialAttack;
@@ -52,7 +54,7 @@ export class KiBlast {
         // Removes ki blast
         setTimeout(() => {
             this.removeSelf();
-        }, 4000);
+        }, GAME_SETTINGS.projectiles.kiBlastLifetimeMs);
     }
     update() {
         this.timer--;

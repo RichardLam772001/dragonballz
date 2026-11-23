@@ -5,20 +5,22 @@ import { Objects } from "../Objects.tsx";
 // @ts-ignore
 import { Character, Direction } from "../player/Character.tsx";
 // @ts-ignore
-import { Explosions } from "../Explosions.tsx";
+import { isRectsIntersect, Polygon } from "../Utils.tsx";
 // @ts-ignore
-import { isRectsIntersect, Polygon, calculateKiWaveDamage } from "../Utils.tsx";
+import { GAME_SETTINGS } from "../GameSettings.tsx";
 
 export class TriBeam extends KiWave {
 
     collidedCharacters: {pushBackTimer: number, character: Character}[];
 
     // Note: each tick in the game is 60fps
-    readonly pushBackAmount = 3*60;
+    readonly pushBackAmount = GAME_SETTINGS.projectiles.triBeamPushbackFrames;
+    // Tri beam carries characters along instead (see update)
+    knocksBack = false;
 
     constructor(objects: Objects, x, y, direction, owner, damage: number, ownerSpecialAttack: number) {
         super(objects, x, y, direction, owner, damage, ownerSpecialAttack);
-        this.speed = 8;
+        this.speed = GAME_SETTINGS.projectiles.triBeamSpeed;
         const head = {
             x: x, y: y, width: 70, height: 60, baseWidth: 0,
             sprite: document.getElementById("super_yellow_ki_wave_head")
@@ -69,7 +71,6 @@ export class TriBeam extends KiWave {
         if (0 < this.kiWaveHead.x && this.kiWaveHead.x < this.objects.getBackground().getDimensions()[2] - this.kiWaveHead.width) {
             for (const obj of this.collidedCharacters) {
                 if (obj.pushBackTimer < this.pushBackAmount) {
-                    console.log(obj.pushBackTimer);
                     const character = obj.character;
                     if (this.direction === Direction.left) {
                         character.x = this.kiWaveHead.x - (character.width / 2);
@@ -92,13 +93,7 @@ export class TriBeam extends KiWave {
     // @Override
     handleOnCollide(character) {
         if (this.collidedCharactersIndexOf(character) === -1) {
-            this.objects.addExplosion(new Explosions(this.kiWaveHead.x, this.kiWaveHead.y, this.objects, this.damage));
-            if (character.specialMoves.absorbEnergy) {
-                character.addEnergy(this.damage);
-            }
-            else {
-                character.removeHealth(calculateKiWaveDamage(this.damage, this.ownerSpecialAttack, character.stats.defense), this.owner);
-            }
+            this.applyHit(character);
             this.collidedCharacters.push({pushBackTimer: 0, character: character});
         }
     }

@@ -2,6 +2,8 @@
 import { isRectsIntersect, Polygon } from "./Utils.tsx";
 // @ts-ignore
 import { drawTimer } from "./drawTimer.tsx";
+// @ts-ignore
+import { GAME_SETTINGS } from "./GameSettings.tsx";
 
 export class Camera {
     ctx: HTMLElement | null;
@@ -14,8 +16,8 @@ export class Camera {
         this.ctx = ctx;
         this.x = 0;
         this.y = 0;
-        this.width = 1500
-        this.height = 600;
+        this.width = GAME_SETTINGS.screen.width;
+        this.height = GAME_SETTINGS.screen.height;
         this.maxTimer = timer;
     }
     update(player, background) {

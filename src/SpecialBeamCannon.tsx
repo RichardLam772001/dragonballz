@@ -7,9 +7,7 @@ import { Direction, Character } from "./player/Character.tsx";
 // @ts-ignore
 import { minZero } from "./Utils.tsx";
 // @ts-ignore
-import { Explosions } from "./Explosions.tsx";
-// @ts-ignore
-import { calculateKiWaveDamage } from "./Utils.tsx";
+import { GAME_SETTINGS } from "./GameSettings.tsx";
 
 export class SpecialBeamCannon extends KiWave {
 
@@ -17,7 +15,7 @@ export class SpecialBeamCannon extends KiWave {
 
     constructor(objects: Objects, x, y, direction, owner, damage: number, ownerSpecialAttack: number) {
         super(objects, x, y, direction, owner, damage, ownerSpecialAttack);
-        this.speed = 6;
+        this.speed = GAME_SETTINGS.projectiles.specialBeamCannonSpeed;
         x = direction === Direction.left ? x - 12 : x;
         const head = {
             x: x, y: y, width: 14, height: 20, baseWidth: 0,
@@ -36,14 +34,9 @@ export class SpecialBeamCannon extends KiWave {
     }
     // Overrides handleOnCollide in KiWave class
     handleOnCollide(character) {
+        // Drills through, so each character is only hit once
         if (this.collidedCharacters.indexOf(character) === -1) {
-            this.objects.addExplosion(new Explosions(this.kiWaveHead.x, this.kiWaveHead.y, this.objects, this.damage));
-            if (character.specialMoves.absorbEnergy) {
-                character.addEnergy(this.damage);
-            }
-            else {
-                character.removeHealth(calculateKiWaveDamage(this.damage, this.ownerSpecialAttack, character.stats.defense), this.owner);
-            }
+            this.applyHit(character);
             this.collidedCharacters.push(character);
         }
     }

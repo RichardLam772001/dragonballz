@@ -8,6 +8,8 @@ import { Character, Direction } from "./player/Character.tsx";
 import { getDistance, randomInt } from "./Utils.tsx";
 // @ts-ignore
 import { AISettings, resolveAISettings, StrategyWeights } from "./AISettings.tsx";
+// @ts-ignore
+import { GAME_SETTINGS } from "./GameSettings.tsx";
 
 enum AIState {
     melee,
@@ -53,10 +55,13 @@ interface ProjectileRead {
     willDodge: boolean;
 }
 
-const MELEE_RANGE = 30;
-const DANGER_LOOKAHEAD = 45;
-const ALIGN_TOLERANCE = 8;
-const TOO_CLOSE = 100;
+const AI_TUNING = GAME_SETTINGS.ai;
+const MELEE_RANGE = AI_TUNING.meleeRange;
+const DANGER_LOOKAHEAD = AI_TUNING.dangerLookahead;
+const ALIGN_TOLERANCE = AI_TUNING.alignTolerance;
+const TOO_CLOSE = AI_TUNING.tooClose;
+const MAX_ENERGY = GAME_SETTINGS.energy.max;
+const {waveThreshold: WAVE_MIN, specialMoveThreshold: SPECIAL_MIN, max: MAX_CHARGE} = GAME_SETTINGS.kiCharge;
 
 const idle = (): actions => ({up: 0, down: 0, left: 0, right: 0, c: 0, x: 0, z: 0});
 const noMove = (): Move => ({up: 0, down: 0, left: 0, right: 0, c: 0});
@@ -127,7 +132,7 @@ export class AI {
             return this.selfExplosion(seen);
         }
         // Don't stand still charging a transformation with an enemy in your face
-        if (this.npc.canTransform() && (this.npc.stats.energy >= 200 || distance > 80)) {
+        if (this.npc.canTransform() && (this.npc.stats.energy >= MAX_ENERGY || distance > 80)) {
             return this.transform();
         }
 
@@ -143,11 +148,11 @@ export class AI {
             case AIState.melee:
                 return this.melee(seen, distance);
             case AIState.kiBlast:
-                return this.fire(seen, distance, 10, 100);
+                return this.fire(seen, distance, 10, WAVE_MIN);
             case AIState.kiWave:
-                return this.fire(seen, distance, 101, 190);
+                return this.fire(seen, distance, WAVE_MIN + 1, SPECIAL_MIN - 8);
             case AIState.maxWave:
-                return this.fire(seen, distance, 199, 200);
+                return this.fire(seen, distance, SPECIAL_MIN + 1, MAX_CHARGE);
             case AIState.rapidFire:
                 return this.rapidFire(seen, distance);
             case AIState.retreat:
@@ -180,12 +185,12 @@ export class AI {
         const attacker = this.npc.lastAttacker;
         if (wasHit && attacker && attacker !== this.target && enemies.includes(attacker) && Math.random() < this.settings.retaliation) {
             this.setTarget(attacker);
-            this.retargetTimer = randomInt(180, 360);
+            this.retargetTimer = randomInt(AI_TUNING.retaliationLockMin, AI_TUNING.retaliationLockMax);
             return;
         }
         if (!this.target || this.target.stats.health <= 0 || this.retargetTimer <= 0) {
             this.setTarget(this.pickTarget(enemies));
-            this.retargetTimer = randomInt(120, 300);
+            this.retargetTimer = randomInt(AI_TUNING.retargetMin, AI_TUNING.retargetMax);
         }
         this.retargetTimer--;
     }
@@ -195,7 +200,7 @@ export class AI {
         let bestScore = Infinity;
         for (const enemy of enemies) {
             let score = getDistance(npcCenter, enemy.getCenter());
-            if (enemy.stats.health < 150) {
+            if (enemy.stats.health < AI_TUNING.weakTargetHealth) {
                 score -= 200 * this.settings.focusWeak;
             }
             if (enemy === this.npc.lastAttacker) {
@@ -444,7 +449,7 @@ export class AI {
     rapidFire(seen: Snapshot, distance: number): actions {
         const npc = this.npc;
         if (this.refillTo === 0 && npc.stats.energy < 10 && npc.kiBlastDamage === 0) {
-            this.refillTo = randomFloat(80, 200);
+            this.refillTo = randomFloat(80, MAX_ENERGY);
         }
         if (this.refillTo > 0) {
             if (npc.stats.energy >= this.refillTo) {
@@ -472,7 +477,7 @@ export class AI {
         return distance > 150 ? this.charge() : idle();
     }
     selfExplosion(seen: Snapshot): actions {
-        if (this.npc.stats.energy < 200) {
+        if (this.npc.stats.energy < MAX_ENERGY) {
             return this.charge();
         }
         if (getDistance(this.npc.getCenter(), seen.center) > 20) {
@@ -482,7 +487,7 @@ export class AI {
         return {...idle(), c: 1, x: 1};
     }
     transform(): actions {
-        if (this.npc.stats.energy < 200) {
+        if (this.npc.stats.energy < MAX_ENERGY) {
             return this.charge();
         }
         return {...idle(), c: 1, x: 1};
