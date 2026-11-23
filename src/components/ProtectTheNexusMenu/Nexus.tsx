@@ -63,12 +63,19 @@ export class Nexus {
             this.objects.removeNexus(this);
         }
     }
+    isDestroyed() {
+        return this.health <= 0;
+    }
     reviveCharacter(character) {
+        this.revivingCharacters.splice(this.revivingCharacters.indexOf(character), 1);
+        // A revive that was already counting down when the nexus fell doesn't happen
+        if (this.isDestroyed()) {
+            return;
+        }
         character.stats.health = GAME_SETTINGS.nexus.reviveHealth;
         character.state = State.standing;
         character.x = this.x;
         character.y = this.y;
-        this.revivingCharacters.splice(this.revivingCharacters.indexOf(character), 1);
     }
     getDimensions() {
         return [this.x, this.y, this.width, this.height];

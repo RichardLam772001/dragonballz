@@ -85,6 +85,21 @@ export const GAME_SETTINGS = {
         reviveDelayMs: 10 * 1000,
         reviveHealth: 500,
         punchDamageDivisor: 300,        // nexus loses attack / this per punch
+
+        // Protect the Nexus roles (see NexusAI.tsx). Personality engageRange decides how
+        // easily attackers get pulled into fights on the way to the enemy nexus.
+        ai: {
+            guardRadius: 400,           // defenders fight enemies this close to their nexus
+            leashRadius: 650,           // ...but never chase further than this from it
+            postDistance: 140,          // defenders stand this far in front of their nexus
+            postSpacing: 90,            // vertical gap between defenders' posts
+            engageMin: 120,             // attackers fight for this many frames before pushing on
+            engageMax: 240,
+            focusMin: 90,               // then ignore nearby enemies (unless hit) for this long
+            focusMax: 180,
+            preferredTargetBonus: 400,  // how much hunters prefer the player over closer targets
+        },
+        bannerFrames: 3 * 60,           // how long wave announcements stay up
     },
 
     ai: {
@@ -151,6 +166,7 @@ export const GAME_SETTINGS = {
                 switchMax: 260,
                 retaliation: 0.5,
                 focusWeak: 0.3,
+                engageRange: 240,
             },
             // Rushes in, punches a lot, rarely backs off
             aggressive: {
@@ -161,6 +177,7 @@ export const GAME_SETTINGS = {
                 switchMax: 200,
                 retaliation: 0.8,
                 focusWeak: 0.5,
+                engageRange: 320,
             },
             // Mixes it up, switches often, backs off when hurt, finishes weak targets
             tactical: {
@@ -171,6 +188,7 @@ export const GAME_SETTINGS = {
                 switchMax: 160,
                 retaliation: 0.4,
                 focusWeak: 0.8,
+                engageRange: 180,
             },
             // Hand to hand specialist
             brawler: {
@@ -181,6 +199,7 @@ export const GAME_SETTINGS = {
                 switchMax: 300,
                 retaliation: 0.9,
                 focusWeak: 0.2,
+                engageRange: 380,
             },
             // Keeps away and beams you
             zoner: {
@@ -191,6 +210,7 @@ export const GAME_SETTINGS = {
                 switchMax: 220,
                 retaliation: 0.3,
                 focusWeak: 0.4,
+                engageRange: 150,
             },
         },
     },

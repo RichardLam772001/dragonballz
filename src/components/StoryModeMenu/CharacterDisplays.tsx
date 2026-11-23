@@ -1,7 +1,7 @@
 import React from "react";
 import { useState } from "react";
 import { useEffect } from "react";
-import statsJson from "../../player/stats.json";
+import { statsJson } from "../../player/stats.tsx";
 import "./CharacterDisplays.scss";
 
 interface CharacterDisplaysProps {

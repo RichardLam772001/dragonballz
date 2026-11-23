@@ -75,6 +75,9 @@ export class AI {
     npc: Character;
     settings: AISettings;
     target: Character | null = null;
+    // Set by game modes that steer the AI (e.g. Protect the Nexus roles)
+    enemyFilter: ((enemy: Character) => boolean) | null = null;
+    preferredTarget: Character | null = null;
 
     frame = 0;
     state: AIState = AIState.melee;
@@ -168,6 +171,7 @@ export class AI {
     getEnemies(): Character[] {
         return this.objects.getCharacters().filter((c: Character) =>
             c !== this.npc && c.getTeam() !== this.npc.getTeam() && c.stats.health > 0
+            && (!this.enemyFilter || this.enemyFilter(c))
         );
     }
     setTarget(target: Character | null) {
@@ -188,7 +192,7 @@ export class AI {
             this.retargetTimer = randomInt(AI_TUNING.retaliationLockMin, AI_TUNING.retaliationLockMax);
             return;
         }
-        if (!this.target || this.target.stats.health <= 0 || this.retargetTimer <= 0) {
+        if (!this.target || !enemies.includes(this.target) || this.retargetTimer <= 0) {
             this.setTarget(this.pickTarget(enemies));
             this.retargetTimer = randomInt(AI_TUNING.retargetMin, AI_TUNING.retargetMax);
         }
@@ -208,6 +212,9 @@ export class AI {
             }
             if (enemy === this.target) {
                 score -= 60;
+            }
+            if (enemy === this.preferredTarget) {
+                score -= GAME_SETTINGS.nexus.ai.preferredTargetBonus;
             }
             score += randomFloat(0, 80);
             if (score < bestScore) {

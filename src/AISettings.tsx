@@ -44,6 +44,7 @@ export interface AISettings {
     switchMax: number;          // max frames before picking a new strategy
     retaliation: number;        // chance to switch to whoever just hit it
     focusWeak: number;          // 0..1 preference for low-health targets
+    engageRange: number;        // Protect the Nexus: attackers stop to fight enemies this close
 }
 
 export interface AIConfig extends Partial<Omit<AISettings, "weights">> {
@@ -53,7 +54,7 @@ export interface AIConfig extends Partial<Omit<AISettings, "weights">> {
 }
 
 type DifficultyPreset = Omit<AISettings, keyof PersonalityPreset>;
-type PersonalityPreset = Pick<AISettings, "weights" | "retreatHealth" | "keepDistance" | "switchMin" | "switchMax" | "retaliation" | "focusWeak">;
+type PersonalityPreset = Pick<AISettings, "weights" | "retreatHealth" | "keepDistance" | "switchMin" | "switchMax" | "retaliation" | "focusWeak" | "engageRange">;
 
 export const DIFFICULTY_PRESETS: Record<Difficulty, DifficultyPreset> = GAME_SETTINGS.ai.difficulty;
 export const PERSONALITY_PRESETS: Record<Personality, PersonalityPreset> = GAME_SETTINGS.ai.personality;

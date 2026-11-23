@@ -22,7 +22,7 @@ import { calculatePunchDamage, calcBaseSpeed, getDistance } from "../Utils.tsx";
 import { DeathBeam } from "../DeathBeam.tsx";
 // @ts-ignore
 import { BigBangAttack } from "../BigBangAttack.tsx";
-import statsJson from "./stats.json";
+import { statsJson } from "./stats.tsx";
 // @ts-ignore
 import { SpecialBeamCannon } from "../SpecialBeamCannon.tsx";
 // @ts-ignore

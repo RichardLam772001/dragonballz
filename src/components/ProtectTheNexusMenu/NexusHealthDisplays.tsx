@@ -27,11 +27,11 @@ export class NexusHealthDisplays {
         ctx.fillStyle = "rgb(0, 0, 0, 200)";
         ctx.fillRect(this.x, this.y, this.healthBarLength, this.healthBarHeight);
         ctx.fillStyle = "rgb(0, 255, 0)";
-        ctx.fillRect(this.x, this.y, (this.nexus1.health / 1000) * this.healthBarLength, this.healthBarHeight);
+        ctx.fillRect(this.x, this.y, (this.nexus1.health / this.nexus1.maxHealth) * this.healthBarLength, this.healthBarHeight);
 
         ctx.fillStyle = "rgb(0, 0, 0, 100)";
         ctx.fillRect(this.x, this.y + this.healthBarHeight, this.healthBarLength, this.healthBarHeight);
         ctx.fillStyle = "rgb(255, 0, 0)";
-        ctx.fillRect(this.x, this.y + this.healthBarHeight, (this.nexus2.health / 1000) * this.healthBarLength, this.healthBarHeight);
+        ctx.fillRect(this.x, this.y + this.healthBarHeight, (this.nexus2.health / this.nexus2.maxHealth) * this.healthBarLength, this.healthBarHeight);
     }
 }

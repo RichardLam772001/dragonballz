@@ -3,7 +3,7 @@ import "./StoryModeMenu.scss";
 import storyModeJson from "./storyMode.json";
 // @ts-ignore
 import { getProfilePicPath } from "../../Utils.tsx";
-import statsJson from "../../player/stats.json";
+import { statsJson } from "../../player/stats.tsx";
 // @ts-ignore
 import { CharacterDisplays } from "./CharacterDisplays.tsx";
 // @ts-ignore
