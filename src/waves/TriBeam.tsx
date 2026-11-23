@@ -5,8 +5,6 @@ import { Objects } from "../Objects.tsx";
 // @ts-ignore
 import { Character, Direction } from "../player/Character.tsx";
 // @ts-ignore
-import { isRectsIntersect, Polygon } from "../Utils.tsx";
-// @ts-ignore
 import { GAME_SETTINGS } from "../GameSettings.tsx";
 
 export class TriBeam extends KiWave {
@@ -15,8 +13,9 @@ export class TriBeam extends KiWave {
 
     // Note: each tick in the game is 60fps
     readonly pushBackAmount = GAME_SETTINGS.projectiles.triBeamPushbackFrames;
-    // Tri beam carries characters along instead (see update)
+    // Tri beam carries characters along instead of knocking them back, and never stops on a hit
     knocksBack = false;
+    piercing = true;
 
     constructor(objects: Objects, x, y, direction, owner, damage: number, ownerSpecialAttack: number) {
         super(objects, x, y, direction, owner, damage, ownerSpecialAttack);
@@ -38,34 +37,9 @@ export class TriBeam extends KiWave {
     }
     // @Override
     update() {
-        // Move Head
-        if (this.direction === Direction.left) {
-            this.kiWaveHead.x -= this.speed;
-
-            this.kiWaveBody.x -= this.speed;
-        }
-        else {
-            this.kiWaveHead.x += this.speed;
-            if (!this.grow) {
-                this.kiWaveBody.x += this.speed;
-            }
-        }
-        if (this.grow) {
-            this.kiWaveBody.width += this.speed;
-        }
-        for (const character of this.objects.getCharacters()) {
-            const charPolygon = new Polygon(character.getDimensions());
-            const kiBlastPolygon = new Polygon(this.getDimensions());
-            if (this.owner !== character && character.getTeam() !== this.owner.getTeam() && isRectsIntersect(charPolygon, kiBlastPolygon)) {
-                this.handleOnCollide(character);
-            }
-        }
-        for (const kiBlast of this.objects.getKiBlasts()) {
-            const kiBlastPolygon = new Polygon(kiBlast.getDimensions());
-            const thisKiBlastPolygon = new Polygon(this.getDimensions());
-            if (this.owner !== kiBlast.owner && this.owner.getTeam() !== kiBlast.owner.getTeam() && isRectsIntersect(kiBlastPolygon, thisKiBlastPolygon)) {
-                this.handleCollideKiBlast(kiBlast);
-            }
+        super.update();
+        if (this.destroyed) {
+            return;
         }
         // Keep character collided on tri beam
         if (0 < this.kiWaveHead.x && this.kiWaveHead.x < this.objects.getBackground().getDimensions()[2] - this.kiWaveHead.width) {
@@ -84,25 +58,10 @@ export class TriBeam extends KiWave {
                 }
             }
         }
-
-        if (!this.owner.isFiringKiWave()) {
-            this.grow = false;
-        }
-        this.timer++;
     }
     // @Override
-    handleOnCollide(character) {
-        if (this.collidedCharactersIndexOf(character) === -1) {
-            this.applyHit(character);
-            this.collidedCharacters.push({pushBackTimer: 0, character: character});
-        }
-    }
-    collidedCharactersIndexOf(character) {
-        for (let i=0; i < this.collidedCharacters.length; i++) {
-            if (this.collidedCharacters[i].character === character) {
-                return i;
-            }
-        }
-        return -1;
+    handleOnCollide(character: Character) {
+        this.applyHit(character);
+        this.collidedCharacters.push({pushBackTimer: 0, character: character});
     }
 }

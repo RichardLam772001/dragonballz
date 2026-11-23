@@ -104,7 +104,7 @@ const startBattle = (userTeam, opponentTeam, background, runAnimation, setShowNe
     }
 
     // Update ki blasts
-    objects.getKiBlasts().forEach((obj) => {
+    [...objects.getKiBlasts()].forEach((obj) => {
       obj.update();
     });
     

@@ -3,7 +3,7 @@ import { KiWave } from "./KiWave.tsx";
 // @ts-ignore
 import { Objects } from "./Objects.tsx";
 // @ts-ignore
-import { Direction, Character } from "./player/Character.tsx";
+import { Direction } from "./player/Character.tsx";
 // @ts-ignore
 import { minZero } from "./Utils.tsx";
 // @ts-ignore
@@ -11,7 +11,8 @@ import { GAME_SETTINGS } from "./GameSettings.tsx";
 
 export class SpecialBeamCannon extends KiWave {
 
-    collidedCharacters: Character[];
+    // Drills through every target at full power
+    piercing = true;
 
     constructor(objects: Objects, x, y, direction, owner, damage: number, ownerSpecialAttack: number) {
         super(objects, x, y, direction, owner, damage, ownerSpecialAttack);
@@ -30,15 +31,6 @@ export class SpecialBeamCannon extends KiWave {
             sprite: document.getElementById("special_beam_cannon_base")
         };
         [this.kiWaveHead, this.kiWaveBody, this.kiWaveBase] = [head, body, base];
-        this.collidedCharacters = [];
-    }
-    // Overrides handleOnCollide in KiWave class
-    handleOnCollide(character) {
-        // Drills through, so each character is only hit once
-        if (this.collidedCharacters.indexOf(character) === -1) {
-            this.applyHit(character);
-            this.collidedCharacters.push(character);
-        }
     }
     draw(ctx, drawPos: any) {
 

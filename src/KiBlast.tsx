@@ -5,9 +5,9 @@ import { Objects } from "./Objects.tsx";
 // @ts-ignore
 import { Character, Direction } from "./player/Character.tsx";
 // @ts-ignore
-import { calculateKiBlastDamage } from "./Utils.tsx";
+import { calculateKiBlastDamage, intersect } from "./Utils.tsx";
 // @ts-ignore
-import { isRectsIntersect, Polygon } from "./Utils.tsx";
+import { canHit, hitCharacter, clashWithProjectiles } from "./ProjectileCollisions.tsx";
 // @ts-ignore
 import { GAME_SETTINGS } from "./GameSettings.tsx";
 
@@ -36,6 +36,9 @@ export class KiBlast {
     damage: number;
     owner: Character;
     ownerSpecialAttack: number
+    destroyed = false;
+    piercing = false;
+    hitTargets = new Set<Character>();
 
     constructor(objects: Objects, x: number, y: number, direction, owner, damage, ownerSpecialAttack) {
 
@@ -57,7 +60,9 @@ export class KiBlast {
         }, GAME_SETTINGS.projectiles.kiBlastLifetimeMs);
     }
     update() {
-        this.timer--;
+        if (this.destroyed) {
+            return;
+        }
         if (this.direction === Direction.left) {
             this.x -= this.speed;
         }
@@ -65,19 +70,18 @@ export class KiBlast {
             this.x += this.speed;
         }
         for (const character of this.objects.getCharacters()) {
-            const charPolygon = new Polygon(character.getDimensions());
-            const kiBlastPolygon = new Polygon(this.getDimensions());
-            if (character !== this.owner && character.getTeam() !== this.owner.getTeam() && isRectsIntersect(charPolygon, kiBlastPolygon)) {
-                this.objects.addExplosion(new Explosions(this.x, this.y, this.objects, this.damage));
-                if (character.specialMoves.absorbEnergy) {
-                    character.addEnergy(this.damage);
-                }
-                else {
-                    character.removeHealth(calculateKiBlastDamage(this.damage, this.ownerSpecialAttack, character.stats.defense), this.owner);
-                }
-                this.removeSelf();
+            if (!canHit(this, character) || !intersect(character.getDimensions(), this.getDimensions())) {
+                continue;
+            }
+            this.objects.addExplosion(new Explosions(this.x, this.y, this.objects, this.damage));
+            if (!hitCharacter(this, character)) {
+                return;
             }
         }
+        clashWithProjectiles(this, this.objects);
+    }
+    hitDamage(defense: number) {
+        return calculateKiBlastDamage(this.damage, this.ownerSpecialAttack, defense);
     }
     getDimensions() {
         return [this.x, this.y, this.width, this.height];

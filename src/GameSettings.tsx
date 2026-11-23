@@ -41,7 +41,12 @@ export const GAME_SETTINGS = {
         selfExplosionMultiplier: 1.1,
         selfExplosionSize: 100,
         selfExplosionSelfDamage: 1000,
-        kiWaveOverpowerRatio: 0.5,      // a ki wave erases ki blasts weaker than this fraction of it
+    },
+
+    // Blasts and beams spend charge on what they hit and keep going on what's left
+    // (see ProjectileCollisions.tsx). Below this much charge they fizzle out.
+    collisions: {
+        minRemainingDamage: 5,
     },
 
     knockback: {
