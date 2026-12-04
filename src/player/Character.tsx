@@ -123,6 +123,7 @@ export class Character {
 
     protected stats: CharacterStats;
     statsDisplay: StatsDisplay;
+    isPlayer = false;            // gets the "you" marker over its bars
     aura: Aura;
     sounds: Sounds;
     team: Team | number;
@@ -558,6 +559,6 @@ export class Character {
         if (this.state === State.charging) {
             this.aura.draw(ctx, [drawPos[0], drawPos[1], this.width, this.height]);
         }
-        this.statsDisplay.draw(ctx, [drawPos[0], drawPos[1], this.width], this.stats.health, this.stats.energy);
+        this.statsDisplay.draw(ctx, [drawPos[0], drawPos[1], this.width], this.stats.health, this.stats.energy, this.team, this.isPlayer);
     }
 }

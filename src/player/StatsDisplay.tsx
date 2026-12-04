@@ -1,74 +1,100 @@
 // @ts-ignore
-import { minZero } from "../Utils.tsx";
+import { HUD_COLORS, drawBar, fillRoundRect, roundRect } from "../hud.tsx";
+
+// Health and energy bars over a fighter's head.
+//
+// Health stacks in layers of 100 like a fighting game: the top layer drains first and the
+// colour tells you how many are left (blue 401-500, green 301-400, gold, orange, red 0-100).
+// Energy works the same way with two layers (orange 0-100, cyan 101-200).
+
+const HEALTH_LAYERS = [HUD_COLORS.track, HUD_COLORS.red, HUD_COLORS.orange, HUD_COLORS.gold, HUD_COLORS.green, HUD_COLORS.blue];
+const ENERGY_LAYERS = [HUD_COLORS.track, HUD_COLORS.orange, HUD_COLORS.cyan];
+const TEAM_COLORS = [HUD_COLORS.gold, HUD_COLORS.red];
+
+const WIDTH = 84;
+const HEALTH_HEIGHT = 7;
+const ENERGY_HEIGHT = 4;
+const GAP = 3;
+const PADDING = 3;
+
+// Which layer `value` is in and how full that layer is
+const layerOf = (value: number, layers: string[]) => {
+    if (value <= 0) {
+        return {index: 0, fraction: 0};
+    }
+    const index = Math.min(layers.length - 1, Math.ceil(value / 100));
+    return {index, fraction: Math.min(1, (value - (index - 1) * 100) / 100)};
+};
 
 export class StatsDisplay {
-    
-    width: number;
-    healthBarHeight: number;
-    energyBarHeight: number;
-    healthBarColors: (HTMLElement | null)[];
-    energyBarColors: (HTMLElement | null)[];
 
-    constructor() {
-        this.width = 200;
-        this.healthBarHeight = 20;
-        this.energyBarHeight = 10;
-        this.healthBarColors = [
-            document.getElementById("gray_health_bar"),
-            document.getElementById("red_health_bar"), // 0-100
-            document.getElementById("orange_health_bar"), // 101-200
-            document.getElementById("yellow_health_bar"), // 201-300
-            document.getElementById("green_health_bar"), // 301-400
-            document.getElementById("blue_health_bar") // 401-500
-        ];
-        this.energyBarColors = [
-            document.getElementById("gray_health_bar"),
-            document.getElementById("orange_charging_bar"),
-            document.getElementById("blue_charging_bar")
-        ]
-    }
-    draw(ctx, characterDimensions, health, energy) {
-        const [charX, charY, charWidth] = characterDimensions;
-        const [x, y] = [charX + charWidth/2 - this.width/2, charY - 80];
-        const topColorIndex = Math.floor(minZero(health+99.999) / 100);
-        const bottomColorIndex = minZero(topColorIndex - 1);
-        let charHealth = minZero(health % 100);
-        if (health === 0) {
-            charHealth = 0;
-        }
-        else if (charHealth === 0) {
-            charHealth = 100;
-        }
-        ctx.drawImage(
-            this.healthBarColors[bottomColorIndex], 0, 0, 1, this.healthBarHeight,
-            x, y, this.width, this.healthBarHeight
-        );
-        ctx.drawImage(
-            this.healthBarColors[topColorIndex], 0, 0, 1, this.healthBarHeight,
-            x, y, this.width * charHealth / 100, this.healthBarHeight
-        );
+    // Recent damage shows as a pale chunk that drains after the real bar
+    trailHealth = 0;
 
-        this.drawChargingBar(ctx, characterDimensions, energy);
-    }
-    drawChargingBar(ctx, characterDimensions, energy) {
+    draw(ctx, characterDimensions, health, energy, team = 0, isPlayer = false) {
+        if (health <= 0) {
+            this.trailHealth = 0;
+            return;
+        }
         const [charX, charY, charWidth] = characterDimensions;
-        const [x, y] = [charX + charWidth/2 - this.width/2, charY - 50];
-        const topColorIndex = Math.floor(minZero(energy+99.999) / 100);
-        const bottomColorIndex = minZero(topColorIndex - 1);
-        let charEnergy = minZero(energy % 100);
-        if (energy === 0) {
-            charEnergy = 0;
+        const x = Math.round(charX + charWidth / 2 - WIDTH / 2);
+        const y = Math.round(charY - 22);
+
+        // Backing plate, edged in the team colour
+        const plateHeight = HEALTH_HEIGHT + GAP + ENERGY_HEIGHT + PADDING * 2;
+        fillRoundRect(ctx, x - PADDING, y - PADDING, WIDTH + PADDING * 2, plateHeight, 5, HUD_COLORS.plate);
+        ctx.save();
+        ctx.globalAlpha = 0.8;
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = TEAM_COLORS[team] ?? HUD_COLORS.navy500;
+        roundRect(ctx, x - PADDING, y - PADDING, WIDTH + PADDING * 2, plateHeight, 5);
+        ctx.stroke();
+        ctx.restore();
+
+        this.drawHealth(ctx, x, y, health);
+        const { index, fraction } = layerOf(energy, ENERGY_LAYERS);
+        drawBar(ctx, x, y + HEALTH_HEIGHT + GAP, WIDTH, ENERGY_HEIGHT, fraction, ENERGY_LAYERS[index], ENERGY_LAYERS[Math.max(0, index - 1)]);
+
+        if (isPlayer) {
+            this.drawPlayerMarker(ctx, x + WIDTH / 2, y - PADDING - 4);
         }
-        else if (charEnergy === 0) {
-            charEnergy = 100;
+    }
+    drawHealth(ctx, x, y, health) {
+        this.trailHealth = this.trailHealth < health
+            ? health
+            : this.trailHealth - Math.max(0.4, (this.trailHealth - health) * 0.05);
+
+        const { index, fraction } = layerOf(health, HEALTH_LAYERS);
+        const below = HEALTH_LAYERS[Math.max(0, index - 1)];
+        drawBar(ctx, x, y, WIDTH, HEALTH_HEIGHT, 0, below, below);
+
+        // Trail only within the current layer, so it never paints over the layer underneath
+        const layerBase = (index - 1) * 100;
+        const trailFraction = Math.min(1, Math.max(fraction, (this.trailHealth - layerBase) / 100));
+        if (trailFraction > fraction) {
+            ctx.save();
+            roundRect(ctx, x, y, WIDTH, HEALTH_HEIGHT, HEALTH_HEIGHT / 2);
+            ctx.clip();
+            ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
+            ctx.fillRect(x + WIDTH * fraction, y, WIDTH * (trailFraction - fraction), HEALTH_HEIGHT);
+            ctx.restore();
         }
-        ctx.drawImage(
-            this.energyBarColors[bottomColorIndex], 0, 0, 1, this.energyBarHeight,
-            x, y, this.width, this.energyBarHeight
-        );
-        ctx.drawImage(
-            this.energyBarColors[topColorIndex], 0, 0, 1, this.energyBarHeight,
-            x, y, this.width * charEnergy / 100, this.energyBarHeight
-        );
+        drawBar(ctx, x, y, WIDTH, HEALTH_HEIGHT, fraction, HEALTH_LAYERS[index], "rgba(0, 0, 0, 0)");
+    }
+    // Small gold arrow so you can find yourself in a crowd
+    drawPlayerMarker(ctx, centerX, bottomY) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(centerX - 6, bottomY - 7);
+        ctx.lineTo(centerX + 6, bottomY - 7);
+        ctx.lineTo(centerX, bottomY);
+        ctx.closePath();
+        ctx.lineJoin = "round";
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = HUD_COLORS.navy900;
+        ctx.stroke();
+        ctx.fillStyle = HUD_COLORS.gold;
+        ctx.fill();
+        ctx.restore();
     }
 }

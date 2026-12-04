@@ -88,6 +88,7 @@ const getKiWaveComponents = (kiWaveSize: KiWaveSize, x: number, y: number) => {
 }
 
 export class KiWave {
+    framesLeft = 0;
 
     kiWaveHead: KiWaveComponent;
     kiWaveBody: KiWaveComponent;
@@ -122,10 +123,8 @@ export class KiWave {
         this.grow = true;
         this.ownerSpecialAttack = ownerSpecialAttack;
 
-        // Removes ki blast
-        setTimeout(() => {
-            this.removeSelf();
-        }, GAME_SETTINGS.projectiles.kiWaveLifetimeMs);
+        // Counted in frames so it stops ticking while the game is paused
+        this.framesLeft = Math.round(GAME_SETTINGS.projectiles.kiWaveLifetimeMs / 1000 * 60);
     }
     getDimensions() {
         // Changes depending on left or right
@@ -133,6 +132,10 @@ export class KiWave {
     }
     update() {
         if (this.destroyed) {
+            return;
+        }
+        if (--this.framesLeft <= 0) {
+            this.removeSelf();
             return;
         }
         // Move Head

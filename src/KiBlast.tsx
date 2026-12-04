@@ -22,6 +22,7 @@ const kiBlastMapper = (damage: number) => {
 }
 
 export class KiBlast {
+    framesLeft = 0;
 
     objects: Objects;
 
@@ -54,13 +55,15 @@ export class KiBlast {
         this.ownerSpecialAttack = ownerSpecialAttack;
         const kiBlastMap = kiBlastMapper(damage);
         [this.width, this.height, this.image] = [kiBlastMap.width, kiBlastMap.height, kiBlastMap.image];
-        // Removes ki blast
-        setTimeout(() => {
-            this.removeSelf();
-        }, GAME_SETTINGS.projectiles.kiBlastLifetimeMs);
+        // Counted in frames so it stops ticking while the game is paused
+        this.framesLeft = Math.round(GAME_SETTINGS.projectiles.kiBlastLifetimeMs / 1000 * 60);
     }
     update() {
         if (this.destroyed) {
+            return;
+        }
+        if (--this.framesLeft <= 0) {
+            this.removeSelf();
             return;
         }
         if (this.direction === Direction.left) {

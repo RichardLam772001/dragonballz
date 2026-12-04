@@ -1,32 +1,158 @@
-#MainMenu {
-    position: absolute;
-    z-index: 1;
-    width: 100%;
-    height: 100%;
+// Home screen. The palette, layout and shared pieces come from MenuScreen.scss.
 
-    .buttonContainer {
-        width: 100%;
-        height: 100%;
+// Same stroked gold as the battle title cards: the logo is the loudest thing on the page
+#MainMenu .logo {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(36px, 3.4vw, 60px);
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--saiyan-gold);
+    -webkit-text-stroke: 10px var(--navy-900);
+    paint-order: stroke fill;
+    text-shadow: 6px 6px 0 var(--gi-orange-shadow);
+    transform: rotate(-2deg);
+    transform-origin: left bottom;
+    // Equal auto margins above the logo and above the controls centre the logo and modes
+    margin: auto 0 8px;
+}
+
+#MainMenu .modes {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+#MainMenu .mode-card {
+    display: grid;
+    grid-template-columns: 116px 1fr auto;
+    align-items: center;
+    gap: 18px;
+    width: 100%;
+    padding: 12px 18px 12px 12px;
+    border: 2px solid var(--navy-500);
+    border-radius: 12px;
+    background: var(--navy-800);
+    text-align: left;
+    transition: border-color 120ms ease, transform 120ms ease, background-color 120ms ease;
+
+    .mode-image {
+        width: 116px;
+        height: 80px;
+        border-radius: 8px;
+        object-fit: cover;
+        image-rendering: pixelated;
+    }
+    .mode-text {
         display: flex;
         flex-direction: column;
-        gap: 10px;
-        justify-content: center;
-        align-items: center;
-        top: 0;
-        left: 0;
-        position: absolute;
-        z-index: 2;
+        gap: 4px;
+        min-width: 0;
+    }
+    .mode-name {
+        font-family: var(--font-display);
+        font-size: clamp(20px, 1.7vw, 24px);
+        line-height: 1.1;
+    }
+    .mode-description {
+        color: var(--text-muted);
+        font-size: 14px;
+        line-height: 1.4;
+    }
+    .mode-meta {
+        color: var(--saiyan-gold);
+        font-size: 13px;
+        font-weight: 700;
+    }
+    .mode-arrow {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--navy-700);
+        color: var(--text-muted);
+        transition: background-color 120ms ease, color 120ms ease;
     }
 
-    .button {
-        width: 500px;
-        height: 100px;
-        background-color: #FEB0E7;
-        color: white;
+    &:hover {
+        border-color: var(--gi-orange);
+        background: var(--navy-700);
+        transform: translateX(4px);
+
+        .mode-arrow {
+            background: var(--gi-orange);
+            color: var(--navy-900);
+        }
+    }
+    &:active {
+        transform: translateX(4px) scale(0.99);
+    }
+}
+
+#MainMenu .controls {
+    margin-top: auto;
+
+    h2 {
+        margin-bottom: 10px;
+        color: var(--text-muted);
+        font-size: 14px;
         font-weight: 700;
-        font-size: 40px;
-        cursor: pointer;
-        border: 1px solid #DA2254;
-        border-radius: 20px;
+    }
+    dl {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+        gap: 8px 20px;
+        margin: 0;
+    }
+    .control.wide {
+        grid-column: 1 / -1;
+    }
+    .control {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    dt {
+        display: flex;
+        gap: 4px;
+    }
+    dd {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 700;
+    }
+    kbd {
+        display: grid;
+        place-items: center;
+        min-width: 26px;
+        height: 26px;
+        padding: 0 4px;
+        box-sizing: border-box;
+        border: 1px solid var(--navy-500);
+        border-bottom-width: 3px;
+        border-radius: 6px;
+        background: var(--navy-800);
+        color: var(--text);
+        font-family: var(--font-body);
+        font-size: 12px;
+        font-weight: 800;
+    }
+}
+
+#MainMenu .power-up img {
+    image-rendering: pixelated;
+}
+
+@media (max-width: 900px) {
+    #MainMenu .thumbnail {
+        height: 32vh;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #MainMenu .mode-card,
+    #MainMenu .mode-card .mode-arrow {
+        transition: none;
     }
 }

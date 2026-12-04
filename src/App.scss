@@ -1,26 +1,34 @@
-.App {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  height: 100%;
-  background-image: url("../public/sprites/cool_background.jpg");
-}
-
 body, html, #root {
   margin: 0;
   padding: 0;
   height: 100%;
 }
 
-.canvas-container {
-  width: 100%;
-  height: 100%;
+.App {
   display: flex;
   justify-content: center;
   align-items: center;
+  width: 100%;
+  height: 100%;
+  background: #0E1A38;
+}
+
+// The arena scales to fit the window at the game's 5:2 aspect ratio (1500 x 600)
+.arena-frame {
+  position: relative;
+  width: min(calc(100vw - 48px), calc((100vh - 48px) * 2.5));
+  aspect-ratio: 5 / 2;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 0 0 2px #3A5694, 0 24px 64px rgba(0, 0, 0, 0.55);
+
+  &.hidden {
+    visibility: hidden;
+  }
 }
 
 #canvas {
-  border: 1px solid black;
+  display: block;
+  width: 100%;
+  height: 100%;
 }

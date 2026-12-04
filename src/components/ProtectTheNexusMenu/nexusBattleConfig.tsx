@@ -25,6 +25,8 @@ export interface NexusWave {
 }
 
 export interface NexusBattleConfig {
+    title: string;
+    tagline: string;             // one line under the title on the start screen
     background: string;
     playerIndex: number;         // which fighter of the first ally wave you play as
     allyAi?: AIConfig;
@@ -36,6 +38,8 @@ export interface NexusBattleConfig {
 // "Siege of Capsule Corp": the villains come in three escalating waves while
 // the Z Fighters hold the line until the Buu saga heroes arrive.
 export const NEXUS_BATTLE: NexusBattleConfig = {
+    title: "Siege of Capsule Corp",
+    tagline: "Frieza, Cell and Buu are coming in waves. Hold the line until Vegito arrives.",
     background: "capsule_corp_city",
     playerIndex: 0,
     allyAi: {difficulty: "medium"},

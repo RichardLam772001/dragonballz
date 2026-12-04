@@ -1,0 +1,312 @@
+// Shared look for the full-screen menus (story mode, Protect the Nexus).
+// Palette from the subject: Goku's undershirt navy for panels, his gi orange for the one
+// action on the page (Fight), Saiyan gold for "you" and the title card, villain red for
+// the opposing side.
+
+// Palette and fonts live on :root so the battle screen's overlay can use them too
+:root {
+    --navy-900: #0E1A38;
+    --navy-800: #14254A;
+    --navy-700: #1D3466;
+    --navy-500: #3A5694;
+    --text: #F3F6FF;
+    --text-muted: #A9B8DC;
+    --gi-orange: #F5821F;
+    --gi-orange-hover: #FF9638;
+    --gi-orange-shadow: #9C4508;
+    --saiyan-gold: #FFCB2E;
+    --villain-red: #E8473D;
+
+    --font-display: "Dela Gothic One", "Arial Black", sans-serif;
+    --font-body: "M PLUS Rounded 1c", "Trebuchet MS", sans-serif;
+}
+
+.menu-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(420px, 2fr) 3fr;
+    background: var(--navy-900);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-weight: 500;
+
+    button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+    }
+    button:focus-visible {
+        outline: 3px solid var(--saiyan-gold);
+        outline-offset: 2px;
+    }
+    h1, h2, h3, p, ol, ul {
+        margin: 0;
+        padding: 0;
+    }
+    ol, ul {
+        list-style: none;
+    }
+}
+
+// ---------- Left: the briefing ----------
+
+.menu-screen .briefing {
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+    border-right: 1px solid var(--navy-500);
+
+    // The arena you're about to fight in, kept as a quiet backdrop
+    .arena {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        image-rendering: pixelated;
+    }
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: rgba(14, 26, 56, 0.86);
+    }
+}
+
+.menu-screen .briefing-content {
+    position: relative;
+    z-index: 1;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 20px 32px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    overflow-y: auto;
+}
+
+.menu-screen .back-button {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: -8px;
+    padding: 6px 12px 6px 6px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 15px;
+    font-weight: 700;
+
+    &:hover {
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.08);
+    }
+}
+
+.menu-screen .icon-button {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 2px solid var(--navy-500);
+    border-radius: 50%;
+    background: var(--navy-800);
+    color: var(--text);
+
+    &.small {
+        width: 30px;
+        height: 30px;
+        svg {
+            width: 16px;
+            height: 16px;
+        }
+    }
+    &:hover:not(:disabled) {
+        border-color: var(--saiyan-gold);
+        color: var(--saiyan-gold);
+    }
+    &:disabled {
+        opacity: 0.3;
+        cursor: default;
+    }
+}
+
+.menu-screen .fight-button {
+    flex: none;
+    width: 100%;
+    padding: 14px 0 16px;
+    border: none;
+    border-radius: 12px;
+    background: var(--gi-orange);
+    box-shadow: 0 6px 0 var(--gi-orange-shadow);
+    color: var(--navy-900);
+    font-family: var(--font-display);
+    font-size: 34px;
+    line-height: 1;
+    transition: background-color 120ms ease, transform 80ms ease, box-shadow 80ms ease;
+
+    &:hover {
+        background: var(--gi-orange-hover);
+    }
+    &:active {
+        transform: translateY(4px);
+        box-shadow: 0 2px 0 var(--gi-orange-shadow);
+    }
+}
+
+// ---------- Right: the showdown ----------
+
+.menu-screen .showdown {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+.menu-screen .thumbnail {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+}
+
+// The one loud element: the battle name as an anime episode title card
+.menu-screen .title-card {
+    position: absolute;
+    left: 32px;
+    right: 32px;
+    bottom: 28px;
+    max-width: 14em;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(36px, 4.4vw, 68px);
+    line-height: 1.08;
+    color: var(--saiyan-gold);
+    -webkit-text-stroke: 10px var(--navy-900);
+    paint-order: stroke fill;
+    text-shadow: 6px 6px 0 var(--navy-900);
+    transform: rotate(-2deg);
+    transform-origin: left bottom;
+    animation: title-card-in 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+@keyframes title-card-in {
+    from {
+        opacity: 0;
+        transform: translateX(-24px) rotate(-2deg);
+    }
+}
+
+.menu-screen .roster-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 800;
+
+    .roster-hint {
+        color: var(--text-muted);
+        font-size: 13px;
+        font-weight: 500;
+    }
+}
+
+.menu-screen .roster {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 66px);
+    gap: 8px;
+}
+
+.menu-screen .portrait {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    padding: 0;
+    border: 2px solid var(--navy-500);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--navy-700);
+
+    img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    &:is(button):hover {
+        border-color: var(--text-muted);
+    }
+    &.you.selected {
+        border-color: var(--saiyan-gold);
+        box-shadow: 0 0 0 2px var(--saiyan-gold);
+    }
+    &.opponent.selected {
+        border-color: var(--villain-red);
+        box-shadow: 0 0 0 2px var(--villain-red);
+    }
+    .you-tag {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 1px 0 2px;
+        background: var(--saiyan-gold);
+        color: var(--navy-900);
+        font-size: 11px;
+        font-weight: 800;
+        text-align: center;
+    }
+}
+
+// ---------- Small screens: stack the showdown above the briefing ----------
+
+@media (max-width: 900px) {
+    .menu-screen {
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+    }
+    .menu-screen .showdown,
+    .menu-screen .briefing {
+        flex: none;
+    }
+    .menu-screen .showdown {
+        order: -1;
+    }
+    .menu-screen .thumbnail {
+        flex: none;
+        height: 42vh;
+    }
+    .menu-screen .briefing {
+        border-right: none;
+    }
+    .menu-screen .briefing-content {
+        height: auto;
+        overflow-y: visible;
+        padding: 16px 20px 24px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .menu-screen .title-card {
+        animation: none;
+    }
+    .menu-screen .fight-button {
+        transition: none;
+    }
+}

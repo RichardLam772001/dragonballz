@@ -1,0 +1,126 @@
+// Fighting-game style comparison: you on the left, the opponent mirrored on the right,
+// stat bars growing outwards from the labels in the middle.
+
+#storyModeMenu .matchup {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px 20px 20px;
+    border-radius: 12px;
+    background: rgba(14, 26, 56, 0.7);
+    border: 1px solid var(--navy-500);
+}
+
+#storyModeMenu .matchup-fighters {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+
+    .versus {
+        font-family: var(--font-display);
+        font-size: 18px;
+        color: var(--text-muted);
+    }
+}
+
+#storyModeMenu .fighter {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+
+    &.opponent {
+        flex-direction: row-reverse;
+        text-align: right;
+        .fighter-info {
+            align-items: flex-end;
+        }
+    }
+
+    .fighter-sprite {
+        flex: none;
+        width: 72px;
+        height: 72px;
+        object-fit: contain;
+        image-rendering: pixelated;
+    }
+    .fighter-info {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        min-width: 0;
+    }
+    .fighter-name {
+        font-size: 17px;
+        font-weight: 800;
+        line-height: 1.2;
+    }
+    .form-button {
+        padding: 2px 0;
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+
+        &:hover {
+            color: var(--saiyan-gold);
+        }
+    }
+    &.you .fighter-name {
+        color: var(--saiyan-gold);
+    }
+}
+
+#storyModeMenu .stat-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+#storyModeMenu .stat-row {
+    display: grid;
+    grid-template-columns: 3.2em 1fr 5.5em 1fr 3.2em;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+
+    .stat-label {
+        text-align: center;
+        color: var(--text-muted);
+        font-weight: 700;
+    }
+    .stat-value {
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        &.you {
+            text-align: right;
+        }
+    }
+    .stat-bar {
+        display: flex;
+        height: 10px;
+        border-radius: 5px;
+        background: rgba(255, 255, 255, 0.08);
+        overflow: hidden;
+
+        span {
+            display: block;
+            height: 100%;
+            border-radius: 5px;
+        }
+        &.you {
+            justify-content: flex-end;
+            span {
+                background: var(--saiyan-gold);
+            }
+        }
+        &.opponent span {
+            background: var(--villain-red);
+        }
+    }
+}

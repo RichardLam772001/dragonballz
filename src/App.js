@@ -11,95 +11,77 @@ import { Character } from "./player/Character.tsx";
 import { Team } from "./player/Character.tsx";
 import { MainMenu } from "./components/MainMenu.tsx";
 import { StoryModeMenu } from "./components/StoryModeMenu/StoryModeMenu.tsx";
-import React, { useEffect } from 'react';
-import { NextButton } from './components/NextButton.tsx';
+import React from 'react';
+import { BattleOverlay } from './components/BattleOverlay/BattleOverlay.tsx';
 import { ProtectTheNexusMenu } from './components/ProtectTheNexusMenu/ProtectTheNexusMenu.tsx';
 import { GAME_SETTINGS } from './GameSettings.tsx';
+import { gameLoop } from './gameLoop.tsx';
 
 function App() {
 
   const canvasWidth = GAME_SETTINGS.screen.width;
   const canvasHeight = GAME_SETTINGS.screen.height;
   const [currentMenu, setCurrentMenu] = React.useState("mainMenu");
-  const [showNextButton, setShowNextButton] = React.useState(false);
-
-  useEffect(() => {
-    document.fonts.load('10pt "Felina Gothic"');
-  }, []);
+  // {title, detail, tone} once a battle is over, shown over the arena
+  const [battleEnd, setBattleEnd] = React.useState(null);
+  const inBattle = currentMenu === "";
 
   return (
     <div className="App">
       <MainMenu visible={currentMenu === "mainMenu"} setCurrentMenu={setCurrentMenu}/>
-      {showNextButton ? <NextButton runAnimation={runAnimation} setCurrentMenu={setCurrentMenu} setShowNextButton={setShowNextButton} /> : null}
       <StoryModeMenu
         startBattle={startBattle}
         visible={currentMenu === "storyModeMenu"}
         setCurrentMenu={setCurrentMenu}
-        runAnimation={runAnimation}
-        setShowNextButton={setShowNextButton}
+        setBattleEnd={setBattleEnd}
       />
-      <ProtectTheNexusMenu 
+      <ProtectTheNexusMenu
         visible={currentMenu === "protectTheNexusMenu"}
         setCurrentMenu={setCurrentMenu}
+        setBattleEnd={setBattleEnd}
       />
-      <div className="canvas-container">
+      <div className={inBattle ? "arena-frame" : "arena-frame hidden"}>
         <canvas id="canvas" width={canvasWidth} height={canvasHeight}/>
+        {inBattle ? <BattleOverlay battleEnd={battleEnd} setBattleEnd={setBattleEnd} setCurrentMenu={setCurrentMenu}/> : null}
       </div>
       <LoadImages />
     </div>
   );
 }
 
-class RunAnimation {
-  constructor() {
-    this.runAnimation = true;
-  }
-  startAnimation() {
-    this.runAnimation = true;
-  }
-  stopAnimation() {
-    this.runAnimation = false;
-  }
-  getRunAnimation() {
-    return this.runAnimation;
-  }
-}
-const runAnimation = new RunAnimation(); 
-
-const showNextButton = (objects) => {
+// What the end-of-battle card says. Survival battles end on the timer, so running out
+// of time isn't called a loss.
+const battleResult = (objects, timer) => {
   const player = objects.getPlayer();
   if (player.stats.health <= 0) {
-    return true;
+    return {title: "Defeated", detail: "You were knocked out.", tone: "lose"};
   }
-  let bool = true;
-  objects.getNPCs().forEach((npc) => {
-    if (npc.stats.health > 0 && npc.team !== player.team) {
-      bool = false;
-    }
-  });
-  return bool;
+  const opponentsLeft = objects.getNPCs().some(npc => npc.stats.health > 0 && npc.team !== player.team);
+  if (!opponentsLeft) {
+    return {title: "Victory", detail: "Every opponent is down.", tone: "win"};
+  }
+  if (timer === 0) {
+    return {title: "Time's up", detail: "The clock ran out.", tone: "neutral"};
+  }
+  return null;
 }
 
-const startBattle = (userTeam, opponentTeam, background, runAnimation, setShowNextButton, timer, playerIndex, battleAi = {}) => {
+const startBattle = (userTeam, opponentTeam, background, setBattleEnd, timer, playerIndex, battleAi = {}) => {
 
-  const animate = () => {
-    if (runAnimation.getRunAnimation()) {
-      requestAnimationFrame(animate);
-    }
-    else {
-      return;
-    }
-
+  let ended = false;
+  const step = () => {
     player.update(controls.getActions(), objects);
     camera.update(player, objects.getBackground());
 
     if (timer > 0) {
       timer--;
     }
-    if (showNextButton(objects) || timer === 0) {
-      setShowNextButton(true);
+    const result = ended ? null : battleResult(objects, timer);
+    if (result) {
+      ended = true;
+      setBattleEnd(result);
     }
-    else {
+    if (!ended) {
       npcs.forEach((npc) => {npc.update()})
     }
 
@@ -107,8 +89,6 @@ const startBattle = (userTeam, opponentTeam, background, runAnimation, setShowNe
     [...objects.getKiBlasts()].forEach((obj) => {
       obj.update();
     });
-    
-    camera.drawScene(objects, timer);
   }
 
   // Initialize canvas, context, camera, controls
@@ -118,8 +98,7 @@ const startBattle = (userTeam, opponentTeam, background, runAnimation, setShowNe
   const controls = new Controls();
   const soundsHandler = new SoundsHandler();
 
-  runAnimation.startAnimation();
-  setShowNextButton(false);
+  setBattleEnd(null);
 
   // Initialize Players/Objects
   const DEFAULT_HEALTH = GAME_SETTINGS.character.defaultHealth;
@@ -130,6 +109,7 @@ const startBattle = (userTeam, opponentTeam, background, runAnimation, setShowNe
   const playerObj = userTeam[playerIndex];
   const playerHealth = playerObj.health ? playerObj.health : DEFAULT_HEALTH;
   const player = new Character(100, 500, SIZE, SIZE, soundsHandler.getInstance(), Team.One, playerObj.name, playerHealth, playerObj.maxTransformations);
+  player.isPlayer = true;
 
   const objects = new Objects(backgroundObj, player);
   const npcs = [];
@@ -154,7 +134,7 @@ const startBattle = (userTeam, opponentTeam, background, runAnimation, setShowNe
     }
   }
 
-  animate();
+  gameLoop.start(step, () => camera.drawScene(objects, timer), "storyModeMenu");
 }
 
 export default App;

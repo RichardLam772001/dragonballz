@@ -16,6 +16,8 @@ import { NexusAI } from "./NexusAI.tsx";
 import { NexusHealthDisplays } from "./NexusHealthDisplays.tsx";
 // @ts-ignore
 import { NexusBattleConfig, NexusWave } from "./nexusBattleConfig.tsx";
+// @ts-ignore
+import { HUD_COLORS, drawText, fillRoundRect, formatClock } from "../../hud.tsx";
 
 const FPS = 60;
 const SIZE = GAME_SETTINGS.character.defaultSize;
@@ -45,6 +47,7 @@ export class NexusBattle {
     pendingWaves: PendingWave[];
     defenderCount = new Map<Team, number>();
     banner: {text: string; color: string; frames: number} | null = null;
+    healthDisplays: NexusHealthDisplays;
 
     constructor(config: NexusBattleConfig, background: any, sounds: any) {
         this.config = config;
@@ -58,7 +61,7 @@ export class NexusBattle {
         this.nexusTwo = new Nexus(width - nexusSize, 250, Team.Two, this.objects);
         this.objects.addNexus(this.nexusOne);
         this.objects.addNexus(this.nexusTwo);
-        this.objects.addExtras(new NexusHealthDisplays(this.nexusOne, this.nexusTwo));
+        this.healthDisplays = new NexusHealthDisplays(this.nexusOne, this.nexusTwo);
 
         const pending = (team: Team, waves: NexusWave[]) =>
             waves.map((wave, i) => ({team, wave, number: i + 1, atFrame: Math.round(wave.atSeconds * FPS)}));
@@ -83,7 +86,7 @@ export class NexusBattle {
             this.announceFallenNexuses();
             this.result = this.checkResult();
             if (this.result) {
-                this.announce(this.result === "victory" ? "VICTORY" : "DEFEAT", this.result === "victory" ? "#FFD700" : "#FF3030", Infinity);
+                this.announce(this.result === "victory" ? "VICTORY" : "DEFEAT", this.result === "victory" ? HUD_COLORS.gold : HUD_COLORS.red, Infinity);
             }
         }
         if (this.banner && this.banner.frames !== Infinity) {
@@ -122,7 +125,7 @@ export class NexusBattle {
                 const ours = nexus === this.nexusOne;
                 this.announce(
                     ours ? "Our nexus has fallen! No more respawns" : "Enemy nexus destroyed! Finish them off",
-                    ours ? "#FF3030" : "#FFD700",
+                    ours ? HUD_COLORS.red : HUD_COLORS.gold,
                     GAME_SETTINGS.nexus.bannerFrames,
                 );
             }
@@ -161,7 +164,7 @@ export class NexusBattle {
         // The starting line-ups don't need an announcement
         if (wave.atSeconds > 0) {
             const label = isAlly ? wave.title : `Wave ${number}: ${wave.title}`;
-            this.announce(label, isAlly ? "#7FDBFF" : "#FF851B", GAME_SETTINGS.nexus.bannerFrames);
+            this.announce(label, isAlly ? HUD_COLORS.gold : HUD_COLORS.red, GAME_SETTINGS.nexus.bannerFrames);
         }
     }
 
@@ -175,28 +178,20 @@ export class NexusBattle {
 
     // Drawn on top of everything, in screen coordinates
     drawOverlay(ctx: any) {
-        ctx.save();
-        ctx.textAlign = "center";
-        ctx.lineWidth = 4;
-        ctx.strokeStyle = "#000000";
+        this.healthDisplays.draw(ctx);
         const centerX = GAME_SETTINGS.screen.width / 2;
 
+        // Countdown to the next enemy wave, as a pill at the top centre
         const next = this.nextEnemyWave();
         if (next && !this.result) {
-            const seconds = Math.ceil((next.atFrame - this.frame) / FPS);
-            const text = `Next enemy wave in ${seconds}s`;
-            ctx.font = "bold 18px sans-serif";
-            ctx.fillStyle = "#FFFFFF";
-            ctx.strokeText(text, centerX, 64);
-            ctx.fillText(text, centerX, 64);
+            const width = 220;
+            fillRoundRect(ctx, centerX - width / 2, 14, width, 36, 12, HUD_COLORS.plate);
+            drawText(ctx, "Next enemy wave", centerX - 30, 32, {size: 13, color: HUD_COLORS.textMuted});
+            drawText(ctx, formatClock((next.atFrame - this.frame) / FPS), centerX + 68, 32, {size: 18, font: "display", color: HUD_COLORS.red});
         }
-        if (this.banner) {
-            ctx.font = this.result ? "bold 72px sans-serif" : "bold 36px sans-serif";
-            ctx.fillStyle = this.banner.color;
-            const y = this.result ? GAME_SETTINGS.screen.height / 2 : 120;
-            ctx.strokeText(this.banner.text, centerX, y);
-            ctx.fillText(this.banner.text, centerX, y);
+        // Wave and nexus announcements. The result itself is shown by the end-of-battle card.
+        if (this.banner && !this.result) {
+            drawText(ctx, this.banner.text, centerX, 104, {size: 34, font: "display", color: this.banner.color, stroke: 9});
         }
-        ctx.restore();
     }
 }

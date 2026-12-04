@@ -51,6 +51,7 @@ A 2D Dragon Ball Z battle game that runs in the browser. You fly around a scroll
 | **X** | Punch. Hold to keep punching. |
 | **Z** | Hold to charge a ki attack, release to fire it (see below). |
 | **X + C** at full energy | Transform into your next form, or self-destruct for characters with that move. |
+| **Esc** | Pause. The pause menu lets you resume or quit to the menu. |
 
 The longer you hold **Z** (it drains energy), the bigger the attack:
 
