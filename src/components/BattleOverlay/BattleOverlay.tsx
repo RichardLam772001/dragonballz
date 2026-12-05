@@ -15,14 +15,15 @@ interface BattleOverlayProps {
     setCurrentMenu: React.Dispatch<React.SetStateAction<string>>;
 }
 
-const usePaused = () => useSyncExternalStore(
+const useGameLoop = <T,>(read: () => T) => useSyncExternalStore(
     (listener: () => void) => gameLoop.subscribe(listener),
-    () => gameLoop.paused,
+    read,
 );
 
 // Sits on top of the arena: the pause menu (Escape) and the end-of-battle card
 export const BattleOverlay: React.FC<BattleOverlayProps> = ({ battleEnd, setBattleEnd, setCurrentMenu }) => {
-    const paused = usePaused();
+    const paused = useGameLoop(() => gameLoop.paused);
+    const replaying = useGameLoop(() => gameLoop.replaying);
     const firstButton = useRef<HTMLButtonElement>(null);
 
     const leave = () => {
@@ -34,6 +35,14 @@ export const BattleOverlay: React.FC<BattleOverlayProps> = ({ battleEnd, setBatt
 
     useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
+            // During a knockout replay, Escape / Space / Enter skip it instead of pausing
+            if (gameLoop.replaying && !gameLoop.paused) {
+                if (event.key === "Escape" || event.key === " " || event.key === "Enter") {
+                    event.preventDefault();
+                    gameLoop.replay.skip();
+                }
+                return;
+            }
             if (event.key !== "Escape" || battleEnd) {
                 return;
             }
@@ -77,6 +86,10 @@ export const BattleOverlay: React.FC<BattleOverlayProps> = ({ battleEnd, setBatt
                 </section>
             </div>
         );
+    }
+    // The replay draws its own "Space to skip" on the canvas
+    if (replaying) {
+        return null;
     }
     return (
         <button type="button" className="pause-hint" onClick={() => gameLoop.setPaused(true)} aria-label="Pause">

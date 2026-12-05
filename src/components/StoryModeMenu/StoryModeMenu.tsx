@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import "./StoryModeMenu.scss";
 import storyModeJson from "./storyMode.json";
 // @ts-ignore
@@ -10,6 +10,8 @@ import { Matchup, highestStat } from "./Matchup.tsx";
 import { fighterName } from "./fighterNames.tsx";
 // @ts-ignore
 import { Chevron } from "../MenuScreen.tsx";
+// @ts-ignore
+import { usePersistentState } from "../../usePersistentState.tsx";
 
 const storyModeObj = storyModeJson["storyMode"];
 
@@ -30,10 +32,13 @@ const formatTime = (frames: number) => {
 export const StoryModeMenu: React.FC<StoryModeMenuProps> = ({ startBattle, setCurrentMenu, visible, setBattleEnd }) => {
 
     const sagas = Object.keys(storyModeObj);
-    const [currentSagaIndex, setCurrentSagaIndex] = useState(0);
+    // The saga, battle and fighter you picked are remembered across reloads
+    const isIndex = (value: any, length: number) => Number.isInteger(value) && value >= 0 && value < length;
+    const [currentSagaIndex, setCurrentSagaIndex] = usePersistentState("dragonballz.story.saga", 0, value => isIndex(value, sagas.length));
     const currentSaga = sagas[currentSagaIndex];
-    const [currentSagaBattle, setCurrentSagaBattle] = useState(0);
-    const [playerIndex, setPlayerIndex] = useState(0);
+    const [currentSagaBattle, setCurrentSagaBattle] = usePersistentState("dragonballz.story.battle", 0,
+        value => isIndex(value, storyModeObj[currentSaga].length));
+    const [playerIndex, setPlayerIndex] = usePersistentState("dragonballz.story.player", 0, value => isIndex(value, 7));
     const [opponentIndex, setOpponentIndex] = useState(0);
 
     const battles = storyModeObj[currentSaga];
@@ -49,10 +54,18 @@ export const StoryModeMenu: React.FC<StoryModeMenuProps> = ({ startBattle, setCu
     const objectives = data["objectives"] ? data["objectives"] : "";
     const timer = data["timer"] ? data["timer"] : -1;
 
+    // A different battle means a different team, so the picks start over. Compared against
+    // the last battle seen so the remembered pick survives the first render after a reload.
+    const shownBattle = useRef(`${currentSaga}/${currentSagaBattle}`);
     useEffect(() => {
+        const battleKey = `${currentSaga}/${currentSagaBattle}`;
+        if (shownBattle.current === battleKey) {
+            return;
+        }
+        shownBattle.current = battleKey;
         setPlayerIndex(0);
         setOpponentIndex(0);
-    }, [currentSaga, currentSagaBattle]);
+    }, [currentSaga, currentSagaBattle, setPlayerIndex]);
 
     const playSound = (sound: string) => {
         const audio = new Audio(sound);

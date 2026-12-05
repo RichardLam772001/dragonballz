@@ -90,6 +90,26 @@
     }
 }
 
+#MainMenu .settings-link {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: -8px;
+    padding: 8px 14px 8px 10px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 15px;
+    font-weight: 700;
+
+    &:hover {
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.08);
+    }
+}
+
 #MainMenu .controls {
     margin-top: auto;
 

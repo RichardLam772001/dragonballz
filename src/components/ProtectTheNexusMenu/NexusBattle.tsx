@@ -80,6 +80,10 @@ export class NexusBattle {
             this.spawnDueWaves();
             this.npcs.forEach(npc => npc.update());
         }
+        else {
+            // The match is over, but bodies still finish evaporating
+            this.npcs.forEach(npc => npc.npc.updateVanish());
+        }
         [...this.objects.getKiBlasts()].forEach(projectile => projectile.update());
 
         if (!this.result) {

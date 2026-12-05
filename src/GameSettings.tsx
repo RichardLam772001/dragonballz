@@ -17,7 +17,8 @@ export const GAME_SETTINGS = {
         speedStatScale: 1000,
         superSpeedMultiplier: 2,        // holding c while moving
         regenerationPerFrame: 0.1,      // "regeneration" special move
-        corpseRemoveHealth: -100,       // bodies vanish once overkilled past this
+        corpseRemoveHealth: -100,       // bodies evaporate once overkilled past this...
+        vanishFrames: 45,               // ...fading out over this many frames before being cleared away
     },
 
     energy: {

@@ -124,6 +124,7 @@ export class Character {
     protected stats: CharacterStats;
     statsDisplay: StatsDisplay;
     isPlayer = false;            // gets the "you" marker over its bars
+    vanishFrame = 0;             // counts up while an overkilled body evaporates; 0 = not evaporating
     aura: Aura;
     sounds: Sounds;
     team: Team | number;
@@ -190,6 +191,7 @@ export class Character {
     }
     update(actions: actions, objects: Objects) {
         if (this.state === State.dead) {
+            this.updateVanish();
             return;
         }
 
@@ -490,11 +492,50 @@ export class Character {
         if (this.stats.health <= 0) {
             this.state = State.dead;
         }
-        if (this.stats.health <= GAME_SETTINGS.character.corpseRemoveHealth) {
-            // Remove corpse from screen
+        // Overkilled: the body evaporates where it is (see updateVanish / drawVanish)
+        if (this.stats.health <= GAME_SETTINGS.character.corpseRemoveHealth && this.vanishFrame === 0) {
+            this.vanishFrame = 1;
+        }
+    }
+    isVanished() {
+        return this.vanishFrame > GAME_SETTINGS.character.vanishFrames;
+    }
+    updateVanish() {
+        if (this.vanishFrame === 0 || this.isVanished()) {
+            return;
+        }
+        this.vanishFrame++;
+        if (this.isVanished()) {
+            // Fully faded: clear the body out of the arena
             this.x = -1000;
             this.y = -1000;
         }
+    }
+    // Brighten, fade and drift upward while sparks rise off the body
+    drawVanish(ctx: any, drawPos: any, sourceX: number, sourceY: number) {
+        const progress = Math.min(1, this.vanishFrame / GAME_SETTINGS.character.vanishFrames);
+        const lift = progress * 14;
+        ctx.save();
+        ctx.globalAlpha = 1 - progress;
+        ctx.filter = `brightness(${1 + progress * 2.5})`;
+        ctx.drawImage(this.image, sourceX, sourceY, this.width, this.height,
+            drawPos[0], drawPos[1] - lift, this.width, this.height);
+        ctx.restore();
+
+        ctx.save();
+        for (let i = 0; i < 9; i++) {
+            // Each spark starts at a fixed spot across the body and rises at its own pace
+            const spread = ((i * 37) % 9) / 8;
+            const speed = 0.6 + ((i * 53) % 5) / 6;
+            const rise = progress * speed * 46;
+            const x = drawPos[0] + 8 + spread * (this.width - 16) + Math.sin(progress * 6 + i) * 3;
+            const y = drawPos[1] + this.height * (0.35 + ((i * 29) % 7) / 12) - rise;
+            const size = 2.5 * (1 - progress * 0.6);
+            ctx.globalAlpha = Math.max(0, Math.min(1, progress * 3) * (1 - progress));
+            ctx.fillStyle = i % 3 === 0 ? "#FFFFFF" : "#FFF0B8";
+            ctx.fillRect(x - size / 2, y - size / 2, size, size);
+        }
+        ctx.restore();
     }
     addHealth(health: number) {
         if (this.stats.health > 0) {
@@ -552,6 +593,12 @@ export class Character {
             imageXoffset = 1;
         }
 
+        if (this.vanishFrame > 0) {
+            if (!this.isVanished()) {
+                this.drawVanish(ctx, drawPos, this.width*imageXoffset, this.height*imageYoffset);
+            }
+            return;
+        }
         ctx.drawImage(
             this.image, this.width*imageXoffset, this.height*imageYoffset, this.width, this.height,
             drawPos[0], drawPos[1], this.width, this.height

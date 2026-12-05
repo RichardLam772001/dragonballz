@@ -1,0 +1,107 @@
+// Settings screen. Palette and shared pieces come from ../MenuScreen.scss.
+
+#settingsMenu {
+    display: flex;
+    justify-content: center;
+    overflow-y: auto;
+}
+
+#settingsMenu .settings-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: min(640px, 100%);
+    box-sizing: border-box;
+    padding: 20px 32px 40px;
+}
+
+#settingsMenu .settings-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 40px;
+    line-height: 1.1;
+}
+
+#settingsMenu .setting {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 18px 20px;
+    border: 2px solid var(--navy-500);
+    border-radius: 12px;
+    background: var(--navy-800);
+}
+
+#settingsMenu .setting-text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+#settingsMenu .setting-label {
+    font-size: 18px;
+    font-weight: 800;
+}
+
+#settingsMenu .setting-description {
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+// On/off switch: orange when on, like the other primary actions
+#settingsMenu .switch {
+    flex: none;
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 84px;
+    height: 36px;
+    padding: 0;
+    border: 2px solid var(--navy-500);
+    border-radius: 18px;
+    background: var(--navy-700);
+    transition: background-color 140ms ease, border-color 140ms ease;
+
+    .switch-thumb {
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: var(--text-muted);
+        transition: transform 140ms ease, background-color 140ms ease;
+    }
+    .switch-state {
+        width: 100%;
+        padding-left: 30px;
+        box-sizing: border-box;
+        text-align: center;
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--text-muted);
+    }
+
+    &[aria-checked="true"] {
+        border-color: var(--gi-orange-shadow);
+        background: var(--gi-orange);
+
+        .switch-thumb {
+            transform: translateX(48px);
+            background: var(--text);
+        }
+        .switch-state {
+            padding: 0 30px 0 0;
+            color: var(--navy-900);
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #settingsMenu .switch,
+    #settingsMenu .switch .switch-thumb {
+        transition: none;
+    }
+}

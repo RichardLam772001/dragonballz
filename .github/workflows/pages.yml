@@ -1,0 +1,56 @@
+# Builds the game and publishes it to GitHub Pages on every push to master.
+# Live at https://richardlam772001.github.io/dragonballz/
+#
+# One-time setup: repo Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
+
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Only the newest push deploys; an older run still going is cancelled
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx react-scripts test --watchAll=false
+        env:
+          CI: true
+      # Pages serves the site from /dragonballz/, so assets need that prefix.
+      # Set here rather than in package.json "homepage", which the GitLab Pages build still uses.
+      - run: npm run build
+        env:
+          CI: true
+          PUBLIC_URL: /dragonballz
+      # Unknown paths fall back to the game instead of GitHub's 404 page
+      - run: cp build/index.html build/404.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

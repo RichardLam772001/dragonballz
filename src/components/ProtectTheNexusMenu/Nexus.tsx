@@ -88,6 +88,7 @@ export class Nexus {
             return;
         }
         character.stats.health = GAME_SETTINGS.nexus.reviveHealth;
+        character.vanishFrame = 0;
         character.state = State.standing;
         character.x = this.x;
         character.y = this.y;

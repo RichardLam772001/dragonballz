@@ -9,29 +9,40 @@ class GameLoop {
     running = false;
     paused = false;
     returnMenu = "mainMenu";     // where "Quit" goes
+    replay: any = null;          // KnockoutReplay (replay.tsx); while it plays, the game is frozen
 
     // `step` then `draw` run once per frame while unpaused. Paused, neither runs: the canvas
     // keeps the last frame, and animations that advance inside draw() stay frozen too.
-    start(step: () => void, draw: () => void, returnMenu: string) {
+    start(step: () => void, draw: () => void, returnMenu: string, replay: any = null) {
         const generation = ++this.generation;
         this.running = true;
         this.paused = false;
         this.returnMenu = returnMenu;
+        this.replay = replay;
         const frame = () => {
             if (generation !== this.generation) {
                 return;
             }
             requestAnimationFrame(frame);
-            if (!this.paused) {
-                step();
-                draw();
+            if (this.paused) {
+                return;
             }
+            if (this.replay?.isPlaying) {
+                this.replay.drawPlayback();
+                return;
+            }
+            step();
+            draw();
         };
         this.emit();
         frame();
     }
+    get replaying() {
+        return Boolean(this.replay?.isPlaying);
+    }
     stop() {
         this.generation++;
+        this.replay = null;
         this.running = false;
         this.paused = false;
         this.emit();
@@ -46,6 +57,10 @@ class GameLoop {
     subscribe(listener: Listener) {
         this.listeners.add(listener);
         return () => { this.listeners.delete(listener); };
+    }
+    // For the replay to tell the overlay it started or finished
+    notify() {
+        this.emit();
     }
     private emit() {
         this.listeners.forEach(listener => listener());

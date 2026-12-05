@@ -12,6 +12,7 @@ export class Camera {
     width: number;
     height: number;
     maxTimer: number;
+    recorder: any = null;        // SceneRecorder (replay.tsx) when knockout replays are on
     constructor(ctx, timer) {
         this.ctx = ctx;
         this.x = 0;
@@ -41,15 +42,19 @@ export class Camera {
         }
     }
     drawScene(objects, timer) {
-        const allObjects = objects.getAll();
+        // When recording for replays, draw the whole arena (the canvas simply clips what's
+        // offscreen) so a knockout anywhere can be replayed. Otherwise skip offscreen objects.
+        const recording = this.recorder != null;
+        const target = recording ? this.recorder.beginFrame(this.x, this.y) : this.ctx;
         const cameraPolygon = new Polygon(this.x, this.y, this.width, this.height);
-        for (const obj of allObjects) {
+        for (const obj of objects.getAll()) {
             const [x, y] = obj.getDimensions();
-            const objPolygon = new Polygon(obj.getDimensions());
-            if (isRectsIntersect(cameraPolygon, objPolygon)) {
-                const drawPos = [x - this.x, y - this.y, {cameraX: this.x, cameraY: this.y}];
-                obj.draw(this.ctx, drawPos);
+            if (recording || isRectsIntersect(cameraPolygon, new Polygon(obj.getDimensions()))) {
+                obj.draw(target, [x - this.x, y - this.y, {cameraX: this.x, cameraY: this.y}]);
             }
+        }
+        if (recording) {
+            this.recorder.endFrame(objects.getCharacters());
         }
         // Draw Timer
         drawTimer(this.ctx, timer, this.maxTimer);

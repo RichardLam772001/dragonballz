@@ -1,0 +1,157 @@
+// Modal for adding a fighter to a wave. Palette comes from ../MenuScreen.scss.
+
+.picker-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgba(8, 14, 32, 0.72);
+    animation: picker-fade 140ms ease-out;
+}
+
+@keyframes picker-fade {
+    from { opacity: 0; }
+}
+
+.picker {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: min(900px, 100%);
+    max-height: min(720px, calc(100vh - 48px));
+    box-sizing: border-box;
+    padding: 20px 24px 24px;
+    border: 2px solid var(--navy-500);
+    border-radius: 16px;
+    background: var(--navy-800);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    color: var(--text);
+    font-family: var(--font-body);
+}
+
+.picker-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    h2 {
+        margin: 0;
+        font-family: var(--font-display);
+        font-weight: 400;
+        font-size: 26px;
+    }
+}
+
+.picker-close {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 2px solid var(--navy-500);
+    border-radius: 50%;
+    background: var(--navy-700);
+    color: var(--text-muted);
+    cursor: pointer;
+
+    &:hover {
+        color: var(--text);
+        border-color: var(--text-muted);
+    }
+}
+
+.picker-search {
+    padding: 12px 14px;
+    border: 2px solid var(--navy-500);
+    border-radius: 10px;
+    background: var(--navy-900);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+
+    &::placeholder {
+        color: var(--text-muted);
+        font-weight: 500;
+    }
+    &:focus {
+        outline: none;
+        border-color: var(--saiyan-gold);
+    }
+}
+
+.picker-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 2px;
+    list-style: none;
+    overflow-y: auto;
+}
+
+.picker-fighter {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    width: 100%;
+    height: 100%;
+    padding: 8px;
+    border: 2px solid var(--navy-500);
+    border-radius: 10px;
+    background: var(--navy-700);
+    color: var(--text);
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 3 / 4;
+        object-fit: cover;
+        border-radius: 6px;
+        background: var(--navy-900);
+    }
+    &:hover {
+        border-color: var(--gi-orange);
+    }
+    &:focus-visible {
+        outline: 3px solid var(--saiyan-gold);
+        outline-offset: 2px;
+    }
+}
+
+.picker-name {
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.picker-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.3;
+
+    .picker-power {
+        color: var(--saiyan-gold);
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.picker-empty {
+    margin: 12px 0;
+    color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .picker-backdrop { animation: none; }
+}

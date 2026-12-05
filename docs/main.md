@@ -36,6 +36,10 @@ A 2D Dragon Ball Z battle game that runs in the browser. You fly around a scroll
     - 0s: the starting team.
     - 1:15: SSJ3 Goku and Mystic Gohan.
     - 2:30: Vegito.
+- **Editing the line-up:** on the start screen, **Edit line-up** makes every wave editable for both teams.
+  - × removes a fighter, + adds one from a searchable picker of the whole roster, and clicking a role tag cycles Attack → Defend → Hunt.
+  - Up to 7 fighters per wave. Your starting wave always keeps at least one fighter for you to play as.
+  - Edits are saved in localStorage (`dragonballz.nexusLineup`). **Reset to default** goes back to the line-up in `nexusBattleConfig.tsx`.
 - **When a nexus falls:**
   - That team can no longer respawn: revives already counting down are cancelled, and its remaining reinforcement waves never arrive.
   - The match keeps going, and the survivors can still take out the other nexus.
@@ -93,7 +97,12 @@ The longer you hold **Z** (it drains energy), the bigger the attack:
   - A kill with power to spare keeps it going, weaker. A big beam can tear through a line of weak enemies.
   - When two projectiles collide, the stronger one (charge × special attack) wins and loses the weaker one's power. A tie destroys both.
   - Special Beam Cannon and Tri Beam never lose power.
-- **Corpses:** bodies stay briefly, are ignored by projectiles, and vanish once overkilled.
+- **Corpses:** bodies stay where they fell and are ignored by projectiles. Once overkilled (health past -100), a body evaporates in place over ¾ of a second, brightening, fading and shedding sparks, then is cleared away.
+- **Knockout replays:** when a fighter goes down in a battle with three or more fighters, the game freezes and replays the knockout.
+  - The replay covers the last ~1.4 seconds, zoomed in on the fallen fighter in slow motion, with TV-style framing.
+  - Nothing moves while it plays, so nobody can be attacked during it. Space, Enter or Esc skips it.
+  - A battle-ending knockout replays before the end-of-battle card.
+  - Turned on or off in **Settings** on the home screen. The choice is saved in the browser's localStorage.
 
 ## AI
 
@@ -137,9 +146,13 @@ All gameplay numbers live in **`src/GameSettings.tsx`**: screen size, speeds, en
 ```
 src/
   App.js                      menus + Story Mode battle loop
+  gameLoop.tsx                the running battle: start/stop, pause, replays
+  replay.tsx                  knockout replays (records each frame's drawing, plays it back zoomed)
+  settings.tsx                player settings in localStorage
+  hud.tsx                     in-battle bars, text and colours
   GameSettings.tsx            every tuning knob
   Objects.tsx                 world container (player, NPCs, projectiles, nexuses, effects)
-  Camera.tsx                  follows the player, draws everything in view
+  Camera.tsx                  follows the player, draws the world (through the replay recorder when on)
   Controls.tsx                keyboard → actions {up, down, left, right, c, x, z}
   AI.tsx, AISettings.tsx      fighter AI and its difficulty/personality presets
   ProjectileCollisions.tsx    hit / clash / carry-through rules
@@ -149,10 +162,13 @@ src/
     NPC.tsx                   Character + AI
     stats.tsx                 the roster
   components/
-    MainMenu, NextButton, LoadImages (preloads sprites)
+    MainMenu, MenuScreen (shared menu styles), LoadImages (preloads sprites)
+    SettingsMenu/             settings screen
+    BattleOverlay/            pause menu, end-of-battle card
     StoryModeMenu/            saga browser, team/stats displays, storyMode.json
-    ProtectTheNexusMenu/      Nexus, NexusAI (roles), NexusBattle (match logic), nexusBattleConfig (line-up)
-  __tests__/                  projectile rendering, collisions, Protect the Nexus
+    ProtectTheNexusMenu/      Nexus, NexusAI (roles), NexusBattle (match logic), nexusBattleConfig (default line-up),
+                              nexusLineup (saved edits), FighterPicker
+  __tests__/                  projectile rendering, collisions, Protect the Nexus, stat bars, replays, nexus line-up editing
 public/sprites, public/sounds, public/menus   art and audio
 ```
 
@@ -163,6 +179,7 @@ public/sprites, public/sounds, public/menus   art and audio
 4. Update projectiles: move, hit, clash.
 5. Move the camera to follow the player.
 6. Draw everything in view.
+7. Check for knockouts. If a replay is due, the next frames play it instead of steps 1–6.
 
 ## Development
 
@@ -170,5 +187,7 @@ public/sprites, public/sounds, public/menus   art and audio
 - `npm test`: Jest tests
 - `CI=true npm run build`: production build. With `CI=true`, lint warnings fail the build, as they do in CI, so keep it warning-free.
 - There's no `tsconfig.json`, so TypeScript isn't type-checked. Imports use explicit `.tsx` extensions preceded by `// @ts-ignore`.
-- **Hosting:** `.gitlab-ci.yml` builds and publishes to GitLab Pages, and the `homepage` field in `package.json` points there. The repo itself now lives on GitHub.
+- **Hosting:**
+  - **GitHub Pages:** `.github/workflows/pages.yml` runs the tests, builds with `PUBLIC_URL=/dragonballz` and publishes on every push to `master`, at https://richardlam772001.github.io/dragonballz/.
+  - **GitLab Pages:** `.gitlab-ci.yml` still builds and publishes there, and the `homepage` field in `package.json` points to it.
 - `TODOs.txt` tracks ideas and done items, e.g. Final Flash, taunts and senzu beans.

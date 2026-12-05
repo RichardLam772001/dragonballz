@@ -14,8 +14,11 @@ import { StoryModeMenu } from "./components/StoryModeMenu/StoryModeMenu.tsx";
 import React from 'react';
 import { BattleOverlay } from './components/BattleOverlay/BattleOverlay.tsx';
 import { ProtectTheNexusMenu } from './components/ProtectTheNexusMenu/ProtectTheNexusMenu.tsx';
+import { SettingsMenu } from './components/SettingsMenu/SettingsMenu.tsx';
 import { GAME_SETTINGS } from './GameSettings.tsx';
 import { gameLoop } from './gameLoop.tsx';
+import { KnockoutReplay } from './replay.tsx';
+import { loadSettings } from './settings.tsx';
 
 function App() {
 
@@ -40,6 +43,7 @@ function App() {
         setCurrentMenu={setCurrentMenu}
         setBattleEnd={setBattleEnd}
       />
+      <SettingsMenu visible={currentMenu === "settingsMenu"} setCurrentMenu={setCurrentMenu}/>
       <div className={inBattle ? "arena-frame" : "arena-frame hidden"}>
         <canvas id="canvas" width={canvasWidth} height={canvasHeight}/>
         {inBattle ? <BattleOverlay battleEnd={battleEnd} setBattleEnd={setBattleEnd} setCurrentMenu={setCurrentMenu}/> : null}
@@ -69,6 +73,7 @@ const battleResult = (objects, timer) => {
 const startBattle = (userTeam, opponentTeam, background, setBattleEnd, timer, playerIndex, battleAi = {}) => {
 
   let ended = false;
+  let resultPending = false;
   const step = () => {
     player.update(controls.getActions(), objects);
     camera.update(player, objects.getBackground());
@@ -76,19 +81,30 @@ const startBattle = (userTeam, opponentTeam, background, setBattleEnd, timer, pl
     if (timer > 0) {
       timer--;
     }
-    const result = ended ? null : battleResult(objects, timer);
-    if (result) {
-      ended = true;
-      setBattleEnd(result);
-    }
     if (!ended) {
       npcs.forEach((npc) => {npc.update()})
+    }
+    else {
+      // The fight is over, but bodies still finish evaporating
+      npcs.forEach((npc) => {npc.npc.updateVanish()})
     }
 
     // Update ki blasts
     [...objects.getKiBlasts()].forEach((obj) => {
       obj.update();
     });
+    // After everyone has moved: spot knockouts first, so a battle-ending knockout is
+    // queued for replay before the end card asks whether a replay is pending
+    replay.watch();
+    const result = resultPending ? null : battleResult(objects, timer);
+    if (result) {
+      // Hold the end card until the final knockout's replay (if any) has played
+      resultPending = true;
+      replay.whenIdle(() => {
+        ended = true;
+        setBattleEnd(result);
+      });
+    }
   }
 
   // Initialize canvas, context, camera, controls
@@ -134,7 +150,10 @@ const startBattle = (userTeam, opponentTeam, background, setBattleEnd, timer, pl
     }
   }
 
-  gameLoop.start(step, () => camera.drawScene(objects, timer), "storyModeMenu");
+  const replay = new KnockoutReplay(ctx, objects, loadSettings().knockoutReplays, () => gameLoop.notify());
+  camera.recorder = replay.enabled ? replay.recorder : null;
+
+  gameLoop.start(step, () => camera.drawScene(objects, timer), "storyModeMenu", replay);
 }
 
 export default App;
